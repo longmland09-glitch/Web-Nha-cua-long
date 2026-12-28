@@ -142,6 +142,19 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:
 
 /* Phần 5: Thông số */
 #thu-vien+.muc{border:0}
+#mo-hinh .mo-ta{max-width:46ch;margin:0 auto 0 0}
+.luoi-3d{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.luoi-3d a{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--bo-the);background:var(--the);transition:background .25s}
+.luoi-3d a:hover{background:var(--the-2)}
+.luoi-3d a:first-child{grid-area:1/1/4/4;border-radius:var(--bo-anh)}
+.luoi-3d div{flex:1;min-height:0;aspect-ratio:4/3;overflow:hidden;background:#CDC8C0}
+.luoi-3d a:first-child div{aspect-ratio:auto}
+.luoi-3d img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.luoi-3d a:first-child img{position:absolute;inset:0;object-fit:contain}
+.luoi-3d a:first-child div{position:relative}
+.luoi-3d a:hover img{transform:scale(1.04)}
+.luoi-3d p{padding:11px 14px 13px;font-size:var(--than);font-weight:500;line-height:1.35}
+.luoi-3d small{display:block;margin-top:1px;font-size:13px;font-weight:400;color:var(--phu)}
 .thong-so{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,66.5%);column-gap:clamp(24px,2.8vw,56px);align-items:center;margin-right:0;padding-right:var(--mep);padding-bottom:clamp(26px,2.1vw,40px)}
 .thong-so .mo-ta{margin-top:14px}
 .ds-so{display:grid;gap:14px;margin:22px 0 24px}
@@ -267,6 +280,9 @@ dialog::backdrop{background:transparent}
   .the-noi{left:14px;bottom:14px}
   .cau-chuyen{grid-template-columns:minmax(0,1fr);gap:14px;order:1;margin-top:0;padding-top:20px}
   .bon-anh{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mo-hinh .dau-muc{flex-direction:column;align-items:start;gap:18px}
+  .luoi-3d{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .luoi-3d a:first-child{grid-area:auto/1/auto/-1}.luoi-3d a:first-child div{aspect-ratio:4/3}
   .thong-so{padding-right:calc(var(--le) - var(--mep));margin-right:var(--mep)}
   .chan-tren{grid-template-columns:minmax(0,1fr)}
   .chan-tren>*{grid-column:1;grid-row:auto}
@@ -295,6 +311,7 @@ dialog::backdrop{background:transparent}
   .ba-cot{grid-template-columns:minmax(0,1fr);gap:18px}
   .ba-cot li{display:grid;grid-template-columns:32px 1fr;column-gap:16px}.ba-cot svg{grid-row:1/3}.ba-cot h3{margin:0;font-size:17px}.ba-cot p{font-size:14px;margin-top:2px}
   .dau-muc{flex-direction:column;align-items:start;gap:20px}
+  .luoi-3d a:first-child div{aspect-ratio:1/1.1}.luoi-3d p{padding:9px 10px 10px;font-size:14px}.luoi-3d a:not(:first-child) small{display:none}
   .bon-anh{gap:8px}.o-anh span{padding:44px 12px 11px;font-size:13px}
   .anh-lon{aspect-ratio:1.1}
   .chan dl{grid-template-columns:minmax(0,1fr);gap:16px}
@@ -350,6 +367,7 @@ dialog::backdrop{background:transparent}
       <a href="#y-tuong">Ý tưởng</a>
       <a href="#khong-gian">Không gian</a>
       <a href="#thu-vien">Thư viện 3D</a>
+      <a href="#mo-hinh">Xem từng phần</a>
       <a href="#thong-so">Thông số</a>
       <a href="#vat-lieu">Vật liệu</a>
       <a data-lien-ket="thamQuan360" target="_blank" rel="noopener">Tham quan 360</a>
@@ -421,6 +439,18 @@ dialog::backdrop{background:transparent}
     <button class="nut nut-vien" data-nhom="tatCa">Xem tất cả ảnh<i><svg><use href="#i-phai"/></svg></i></button>
   </div>
   <div class="bon-anh" id="bon-anh"></div>
+</section>
+
+<section class="muc" id="mo-hinh">
+  <div class="dau-muc">
+    <div>
+      <p class="nhan">Mô hình xoay được</p>
+      <h2 class="tieu-de">Mở từng phần<br>của ngôi&nbsp;nhà.</h2>
+    </div>
+    <p class="mo-ta">Chọn móng, thân nhà, mái, phòng, điện hay nước để xem riêng. Xoay, phóng to, bấm vào từng món để biết kích&nbsp;thước. Thợ nào mở đúng phần của thợ&nbsp;đó.</p>
+    <a class="nut nut-chinh" data-3d="tat-ca">Mở mô hình 3D<i><svg><use href="#i-phai"/></svg></i></a>
+  </div>
+  <div class="luoi-3d" id="luoi-3d"></div>
 </section>
 
 <section class="muc thong-so" id="thong-so">
@@ -512,6 +542,21 @@ const ANH = {
   toanCanh:   LON + "1 Ngoài trời/06 Trên cao hoàng hôn.jpg",       // Phần 5
   chanTrang:  LON + "1 Ngoài trời/09 Sân trước lên đèn.jpg",        // Phần 7
 };
+
+// Mục "Mở từng phần của ngôi nhà": [phần trong trang xem-3d, ảnh bìa, tên, chú thích]
+const TRANG_3D = "xem-3d/index.html", BIA_3D = "Ảnh cho trang web/Xem 3D/";
+const MO_HINH = [
+  ["tat-ca/tach-lop", "tat-ca",     "Cả nhà, tách từng lớp", "Mái, điện, thân nhà, cấp thoát nước, móng"],
+  ["mong",            "mong",       "Móng",       "Băng móng, cốt thép"],
+  ["than",            "than",       "Thân nhà",   "Cột, tường, sàn, trần"],
+  ["mai",             "mai",        "Mái",        "Ngói, khung kèo, máng"],
+  ["phong",           "phong",      "Các phòng",  "Bố trí, đồ đạc"],
+  ["cua",             "cua",        "Cửa",        "Cửa đi, vách kính"],
+  ["dien",            "dien",       "Điện",       "Tủ, 17 mạch, ổ cắm"],
+  ["cap-nuoc",        "cap-nuoc",   "Cấp nước",   "Bồn, bơm, ống"],
+  ["thoat-nuoc",      "thoat-nuoc", "Thoát nước", "Ống phân, bể phốt"],
+  ["san",             "san",        "Sân, cổng",  "Cổng, rào, hồ cá, mái xe"],
+];
 
 const LIEN_KET = {
   thamQuan360: "10 - Dựng 3D theo hạng mục/Tham quan 360/Tham quan 360.html",
@@ -631,6 +676,10 @@ $$("[data-lien-ket]").forEach(a => a.href = duong(LIEN_KET[a.dataset.lienKet]));
 const tao = (the, lop, ...con) => { const e = document.createElement(the); if (lop) e.className = lop; e.append(...con); return e; };
 
 /* 4 ảnh nổi bật */
+$("#luoi-3d").append(...MO_HINH.map(([phan, bia, ten, chu]) => {
+  const i = new Image(); i.loading = "lazy"; i.decoding = "async"; i.alt = ""; i.src = duong(BIA_3D + bia + ".webp");
+  const a = tao("a", "", tao("div", "", i), tao("p", "", ten, tao("small", "", chu))); a.dataset["3d"] = phan; return a;
+}));
 $("#bon-anh").append(...NOI_BAT.map(ma => {
   const [, , ten] = tim(ma), i = new Image();
   i.loading = "lazy"; i.alt = "";
@@ -825,6 +874,11 @@ const moThamQuan = (() => {
 let moDuocFile = true;
 try { new URL("a", document.baseURI); } catch { moDuocFile = false; }
 const TAI_CHO = { thamQuan360: moThamQuan, banVe: () => moAnh(BAN_VE) };
+const ANH_3D = MO_HINH.map(([, bia, ten]) => [bia, BIA_3D + bia + ".webp", ten]);
+$$("[data-3d]").forEach(a => {
+  a.href = duong(TRANG_3D) + "#" + a.dataset["3d"];
+  if (!moDuocFile) a.onclick = e => { e.preventDefault(); moAnh(ANH_3D, Math.max(0, MO_HINH.findIndex(m => m[0] === a.dataset["3d"]))); };
+});
 if (!moDuocFile) $$("[data-lien-ket]").forEach(a => a.onclick = e => { e.preventDefault(); TAI_CHO[a.dataset.lienKet](); });
 
 /* Vật liệu */
