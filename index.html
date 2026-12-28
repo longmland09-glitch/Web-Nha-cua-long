@@ -65,6 +65,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:
 .nut-to{gap:clamp(16px,1.7vw,28px);min-height:clamp(54px,4.2vw,74px);padding:7px 8px 7px clamp(24px,2vw,34px);font-size:clamp(14.5px,1.08vw,18.5px)}
 .nut-to i{width:clamp(40px,3.2vw,56px);height:clamp(40px,3.2vw,56px)}
 .nut-to i svg{width:19px;height:19px;stroke-width:1.5}
+.nut-360{display:none}
 .tron{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--vien-ro);transition:background-color .2s,color .2s}
 .tron:hover{background:var(--chu);color:var(--nen)}
 .tron svg{width:17px;height:17px}
@@ -313,6 +314,7 @@ dialog::backdrop{background:transparent}
   .chu-lon{left:35.5%;top:calc(32.6% - .908em)}
   .chu-phu{left:35.5%;top:calc(32.6% + 9px);transform:translateX(-50%);margin-right:-.22em;font-size:9.5px;font-weight:500;letter-spacing:.22em;text-shadow:0 1px 8px rgba(0,0,0,.7)}
   .dau>.nut{display:none}
+  .nut-360{display:inline-flex;margin-top:-12px;background:rgba(20,19,17,.5)}
   .the-so{grid-template-columns:1fr;gap:6px}
   .the-so li{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:12px;padding:10px 16px}
   .the-so b,.the-so li:last-child b{font-size:16.5px}.the-so span{margin:0}
@@ -393,6 +395,7 @@ dialog::backdrop{background:transparent}
       <p class="est">EST. 2026</p>
     </div>
     <a class="nut nut-chinh nut-to" href="#khong-gian">Khám phá không gian<i><svg><use href="#i-phai"/></svg></i></a>
+    <a class="nut nut-vien nut-to nut-360" data-lien-ket="thamQuan360" target="_blank" rel="noopener">Tham quan 360<i><svg><use href="#i-phai"/></svg></i></a>
     <ul class="the-so">
       <li><b>128,9&nbsp;m²</b><span>Tổng diện tích khu&nbsp;đất</span></li>
       <li><b>90,6&nbsp;m²</b><span>Diện tích xây dựng (2&nbsp;PN, 1&nbsp;phòng làm việc, 2&nbsp;WC)</span></li>
@@ -581,7 +584,7 @@ const LIEN_KET = {
   banVe:       "02 - Kiến trúc phương án 2/00 Kiến trúc phương án 2.pdf",
 };
 
-// Hai file trên mở ở tab mới. Nơi nào không cho mở file khác, ví dụ khung xem thử trong ứng dụng,
+// Hai file trên mở ở tab mới. Riêng 360 trên điện thoại thì hiện ngay trong trang, vì file kia nặng 13 MB, phải tải hết mới xem được. Nơi nào không cho mở file khác, ví dụ khung xem thử trong ứng dụng,
 // thì trang tự hiện 360 và bản vẽ ngay tại chỗ bằng các ảnh dưới đây.
 const ANH_360 = "Ảnh cho trang web/Tham quan 360/";   // ảnh 17 phòng và mặt bằng, tách từ file tham quan 360
 const BV = "02 - Kiến trúc phương án 2/";
@@ -761,7 +764,7 @@ const moThamQuan = (() => {
   const [X0, Y0, X1, Y1] = [-.35, -.95, 8.45, 16.75];             // khung mặt bằng tính bằng mét
   const phong = Object.fromEntries(PHONG_360.map(([id, ten, ghi, x, y, nhin, di]) => [id, { ten, ghi, x, y, nhin: nhin * RAD, di }]));
   const giam = matchMedia("(prefers-reduced-motion:reduce)").matches, ngon = new Map(), phim = new Set();
-  let nay, canh, moc = [], yaw = 0, pit = P0, fov = 92, vy = 0, vp = 0, cu = "", ban = false, keo = null, daKeo = false, luc = 0, nhum = 0, hen;
+  let nay, canh, moc = [], yaw = 0, pit = P0, fov = 92, vy = 0, vp = 0, cu = "", ban = false, keo = null, daKeo = false, luc = 0, nhum = 0, hen, daGhi = false;
 
   const bao = (chu, ms) => {
     const b = $("#tq-bao"); clearTimeout(hen); if (chu) b.textContent = chu;
@@ -878,12 +881,15 @@ const moThamQuan = (() => {
   h.addEventListener("keydown", e => { if (e.key.startsWith("Arrow")) { phim.add(e.key); e.preventDefault(); } else if (e.key === "+" || e.key === "=") thuPhong(.9); else if (e.key === "-") thuPhong(1.1); });
   h.addEventListener("keyup", e => phim.delete(e.key)); addEventListener("blur", () => phim.clear());
   $("#tq-dong").onclick = () => h.close();
+  addEventListener("popstate", () => { if (h.open) { daGhi = false; h.close(); } });   // nút lùi của điện thoại: đóng 360, không rời trang
   h.onclose = () => {
     document.documentElement.style.overflow = ""; nen.replaceChildren(); $("#tq-moc").replaceChildren(); bao("");
+    if (daGhi) { daGhi = false; history.back(); }
     canh = nay = undefined; moc = []; keo = null; ngon.clear(); phim.clear(); h.classList.remove("keo"); fov = 92;
   };
   return () => {
     h.showModal(); document.documentElement.style.overflow = "hidden"; requestAnimationFrame(khung);
+    if (moDuocFile) { history.pushState({ thamQuan: 1 }, ""); daGhi = true; }
     di(PHONG_360[0][0]).then(ok => { if (ok) bao("Kéo để nhìn quanh, bấm mũi tên để sang phòng khác", 4500); });
   };
 })();
@@ -897,7 +903,11 @@ $$("[data-3d]").forEach(a => {
   a.href = duong(TRANG_3D) + "#" + a.dataset["3d"];
   if (!moDuocFile) a.onclick = e => { e.preventDefault(); moAnh(ANH_3D, Math.max(0, MA_3D.indexOf(a.dataset["3d"]))); };
 });
-if (!moDuocFile) $$("[data-lien-ket]").forEach(a => a.onclick = e => { e.preventDefault(); TAI_CHO[a.dataset.lienKet](); });
+const LA_DIEN_THOAI = matchMedia("(max-width:560px),(pointer:coarse) and (max-height:560px)");
+$$("[data-lien-ket]").forEach(a => a.addEventListener("click", e => {
+  const loai = a.dataset.lienKet;
+  if (!moDuocFile || loai === "thamQuan360" && LA_DIEN_THOAI.matches) { e.preventDefault(); TAI_CHO[loai](); }
+}));
 
 /* Vật liệu */
 let vl = 0;
