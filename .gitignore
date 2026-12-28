@@ -1,0 +1,29 @@
+# Kho này để công khai và chỉ chứa trang web.
+# Mặc định bỏ qua mọi thứ trong thư mục dự án (hồ sơ đất, móng, dự toán, file Blender...),
+# rồi chỉ cho phép những mục trang web cần dùng ở dưới.
+/*
+!/.gitignore
+!/index.html
+
+!/Ảnh cho trang web/
+
+!/Ảnh quảng cáo/
+/Ảnh quảng cáo/*
+!/Ảnh quảng cáo/Ảnh gốc khổ lớn/
+!/Ảnh quảng cáo/Cắt sẵn cho mạng xã hội/
+/Ảnh quảng cáo/Cắt sẵn cho mạng xã hội/*
+!/Ảnh quảng cáo/Cắt sẵn cho mạng xã hội/Vuông 1x1/
+
+!/02 - Kiến trúc phương án 2/
+
+!/10 - Dựng 3D theo hạng mục/
+/10 - Dựng 3D theo hạng mục/*
+!/10 - Dựng 3D theo hạng mục/Tham quan 360/
+
+# File rác của hệ điều hành và file tạm
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+*.blend
+*.blend1

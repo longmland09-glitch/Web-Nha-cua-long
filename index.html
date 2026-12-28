@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long Residence | Nhà chữ L một tầng</title>
+<meta name="description" content="Giới thiệu ngôi nhà riêng chữ L một tầng của Long: không gian sống, thư viện render 3D, thông số kỹ thuật và tham quan 360.">
+<meta name="theme-color" content="#141311">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@400;500&family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
+<style>
+/* Font có sẵn trong máy, dùng thay khi không tải được font từ mạng; đã chỉnh cho bằng cỡ font gốc */
+@font-face{font-family:"Chữ lớn dự phòng";font-weight:800;src:local("Segoe UI Bold"),local("SegoeUI-Bold");size-adjust:105.3%;ascent-override:98.6%;descent-override:21.1%;line-gap-override:0%}
+@font-face{font-family:"Chữ lớn dự phòng 2";font-weight:800;src:local("Arial Bold"),local("Arial-BoldMT");size-adjust:99.7%;ascent-override:104.1%;descent-override:22.3%;line-gap-override:0%}
+:root{
+  --nen:#141311; --khoi:#181715; --the:#1F1E1B; --the-2:#24221F;
+  --chu:#F5F2EC; --phu:#A6A096; --dong:#C8A97E;
+  --vien:rgba(255,255,255,.08); --vien-ro:rgba(245,242,236,.28); --vien-khung:#A9A596;
+  --bo:24px; --bo-anh:20px; --bo-the:16px;
+  --le:clamp(18px,2.7vw,52px); --mep:12px; --khoang:clamp(36px,2.9vw,56px);
+  --lon:clamp(29px,2.4vw,46px); --vua:clamp(26px,2vw,38px); --than:clamp(14px,.98vw,17px); --be:clamp(13px,.9vw,15.5px);
+  --serif:"Playfair Display",Cambria,"Times New Roman",serif;
+  --sans:"Be Vietnam Pro",system-ui,"Segoe UI",sans-serif;
+  --dam:"Plus Jakarta Sans","Chữ lớn dự phòng","Chữ lớn dự phòng 2",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:14px;-webkit-text-size-adjust:100%}
+body{background:var(--nen);color:var(--chu);font:400 var(--than)/1.62 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+p{text-wrap:pretty}
+ul{list-style:none;padding:0}
+[hidden]{display:none!important}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--dong);outline-offset:4px}
+.bo-qua{position:absolute;left:24px;top:-80px;z-index:20;background:var(--chu);color:var(--nen);padding:12px 20px;border-radius:99px}
+.bo-qua:focus{top:24px}
+
+/* Khung trang: 3 khối tối đặt sát nhau trong một đường viền sáng */
+.trang{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;width:min(100% - 28px,1920px);margin:14px auto;padding:2px;border-radius:calc(var(--bo) + 2px);background:var(--vien-khung)}
+.khoi{position:relative;border-radius:var(--bo);background:var(--khoi);overflow:hidden;overflow:clip}
+.muc{margin-inline:var(--mep);padding:var(--khoang) calc(var(--le) - var(--mep))}
+.muc+.muc{border-top:1px solid var(--vien)}
+
+.nhan{font-size:11px;font-weight:500;line-height:1.5;letter-spacing:.26em;text-transform:uppercase;color:var(--phu);margin-bottom:14px}
+.tieu-de{font:400 var(--vua)/1.2 var(--serif);letter-spacing:-.005em}
+.mo-ta{color:var(--phu);max-width:58ch}
+.lien{white-space:nowrap}
+.khung{overflow:hidden;border-radius:var(--bo-anh);background:var(--the)}
+
+/* Nút */
+.nut{display:inline-flex;align-items:center;gap:14px;min-height:44px;padding:5px 5px 5px 20px;border-radius:99px;font-size:clamp(13px,.92vw,15.5px);font-weight:500;line-height:1.3;white-space:nowrap;transition:background-color .2s,border-color .2s}
+.nut i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;transition:transform .25s}
+.nut i svg{width:15px;height:15px;stroke-width:1.7}
+.nut:hover i{transform:translateX(2px)}
+.nut[aria-expanded=true] i{transform:rotate(90deg)}
+.nut-chinh{background:var(--chu);color:var(--nen)}
+.nut-chinh:hover{background:#fff}
+.nut-chinh i{background:var(--nen);color:var(--chu)}
+.nut-vien{border:1px solid var(--vien-ro)}
+.nut-vien:hover{border-color:var(--chu)}
+.nut-vien i{border:1px solid var(--vien-ro)}
+.nut-to{gap:clamp(16px,1.7vw,28px);min-height:clamp(54px,4.2vw,74px);padding:7px 8px 7px clamp(24px,2vw,34px);font-size:clamp(14.5px,1.08vw,18.5px)}
+.nut-to i{width:clamp(40px,3.2vw,56px);height:clamp(40px,3.2vw,56px)}
+.nut-to i svg{width:19px;height:19px;stroke-width:1.5}
+.tron{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--vien-ro);transition:background-color .2s,color .2s}
+.tron:hover{background:var(--chu);color:var(--nen)}
+.tron svg{width:17px;height:17px}
+
+/* Phần 1: Hero */
+.hero{--w:max(100cqw,calc(100cqh * 1500 / 1100));width:100%;aspect-ratio:2.065;min-height:600px;max-height:max(600px,calc(100svh - 32px));container-type:size;isolation:isolate}
+.san-khau{position:absolute;z-index:-1;width:var(--w);aspect-ratio:1500/1100;left:calc((100cqw - var(--w)) * .35);top:calc((100cqh - var(--w) * 1100 / 1500) * .25);container-type:inline-size}
+.san-khau img{position:absolute;inset:0 0 auto;height:auto}
+.san-khau img:first-child{height:100%}
+.chu-lon{position:absolute;left:0;right:0;top:calc(33.7% - .908em);text-align:center;font:800 12.9cqw/1 var(--dam);letter-spacing:-.015em;word-spacing:.07em;white-space:nowrap;animation:len 1.1s cubic-bezier(.2,.7,.2,1) both}
+.chu-lon span{display:inline-block;color:transparent;background:linear-gradient(rgba(255,255,255,.82) .22em,rgba(255,255,255,.32) .92em);-webkit-background-clip:text;background-clip:text}
+.chu-phu{position:absolute;left:48.1%;top:calc(33.7% + 1.2cqw);font:400 1.5cqw/1.3 var(--sans);letter-spacing:.24em;white-space:nowrap;color:rgba(255,255,255,.88)}
+@keyframes len{from{transform:translateY(22%);opacity:0}}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(20,19,17,.36),transparent 20%,transparent 60%,rgba(20,19,17,.7)),radial-gradient(48% 78% at 0 100%,rgba(20,19,17,.86),transparent)}
+
+.dau{position:absolute;inset:0 0 auto;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:clamp(16px,1.5vw,28px) var(--le)}
+.logo{font:500 clamp(17px,1.4vw,25px)/1.15 var(--serif);letter-spacing:.12em;white-space:nowrap}
+.logo small{display:block;margin-top:5px;font:400 clamp(8.5px,.62vw,11px)/1.3 var(--sans);letter-spacing:.235em;color:#dcd7cd}
+.menu{display:flex;gap:clamp(2px,.35vw,8px)}
+.menu a{display:flex;align-items:center;min-height:38px;padding:0 clamp(10px,1vw,18px);border-radius:99px;font-size:clamp(12.5px,.88vw,15px);white-space:nowrap;transition:background-color .2s}
+.menu a:hover{background:rgba(255,255,255,.12)}
+.menu a[aria-current]{background:var(--chu);color:var(--nen);font-weight:500}
+.dau>.nut{justify-self:end}
+.dau .mo-menu{display:none}
+
+.hero-duoi{position:absolute;inset:auto clamp(16px,1.85vw,36px) clamp(18px,1.75vw,34px) var(--le);display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px}
+.slogan h2{font:400 clamp(20px,1.62vw,31px)/1.32 var(--sans);letter-spacing:-.01em}
+.slogan p{margin-top:10px;font-size:var(--be);line-height:1.55;color:#cfc9bf;max-width:36ch}
+.slogan .est{display:flex;align-items:center;gap:14px;margin-top:clamp(18px,2vw,40px);font-size:clamp(11.5px,.86vw,15px);letter-spacing:.14em;color:var(--chu)}
+.est::after{content:"";width:52px;height:1px;background:currentColor;opacity:.7}
+.the-so{justify-self:end;display:grid;gap:clamp(8px,.9vw,16px);width:clamp(186px,13.8vw,262px)}
+.the-so li{padding:clamp(11px,1vw,19px) clamp(14px,1.2vw,22px);border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(44,42,39,.56);backdrop-filter:blur(14px)}
+.the-so b{display:block;font:500 clamp(20px,1.7vw,32px)/1.25 var(--sans);letter-spacing:-.01em}
+.the-so li:last-child b{font-size:clamp(17px,1.32vw,25px)}
+.the-so span{display:block;margin-top:4px;font-size:clamp(11.5px,.82vw,14.5px);line-height:1.45;color:#cfc9bf}
+
+/* Phần 2: Giới thiệu */
+.gioi-thieu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,57%);column-gap:clamp(64px,6vw,116px)}
+.gioi-thieu .tieu-de{font-size:var(--lon)}
+.gioi-thieu .mo-ta{margin-top:16px}
+.ba-cot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.5vw,28px);margin:clamp(22px,2vw,38px) 0 clamp(20px,1.8vw,34px)}
+.ba-cot svg{width:32px;height:32px;color:var(--dong)}
+.ba-cot h3{margin-top:10px;font:500 clamp(15px,1.06vw,19px)/1.3 var(--serif)}
+.ba-cot p{margin-top:5px;font-size:clamp(12.5px,.86vw,15px);line-height:1.5;color:var(--phu)}
+.cau-chuyen{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.6vw,48px);margin-top:var(--khoang);padding-top:24px;border-top:1px solid var(--dong);color:var(--phu)}
+.anh-lon{position:relative;align-self:start;aspect-ratio:1.8}
+.anh-lon>.khung{height:100%}
+.the-noi{position:absolute;left:clamp(-58px,-2.9vw,-34px);bottom:clamp(14px,1.2vw,24px);width:clamp(158px,12vw,226px);padding:clamp(14px,1.25vw,24px) clamp(16px,1.4vw,26px);border-radius:14px;background:rgba(80,69,58,.8);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12)}
+.the-noi small{display:block;font:400 clamp(14px,1.05vw,19px)/1.2 var(--serif)}
+.the-noi b{display:block;margin:2px 0 6px;font:400 clamp(34px,2.7vw,50px)/1.08 var(--serif);font-variant-numeric:lining-nums}
+.the-noi span{display:block;font-size:clamp(12px,.83vw,14.5px);line-height:1.5;color:#e9e3d9}
+
+/* Phần 3: 6 khu vực */
+.khong-gian{display:grid;grid-template-columns:minmax(0,25%) minmax(0,1fr);gap:clamp(20px,2.2vw,42px)}
+.sau-the{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(9px,1vw,18px)}
+.the-kg{position:relative;display:flex;flex-direction:column;padding:clamp(16px,1.35vw,26px) clamp(12px,.9vw,20px) clamp(14px,1.15vw,22px);border-radius:var(--bo-the);background:var(--the-2);border:1px solid rgba(255,255,255,.05);transition:background-color .25s,border-color .25s}
+.the-kg:hover{background:#2B2925;border-color:rgba(200,169,126,.4)}
+.the-kg>svg{width:32px;height:32px;color:var(--dong)}
+.the-kg h3{margin-top:14px;font:500 clamp(16px,1.16vw,21px)/1.32 var(--serif)}
+.the-kg p{margin:8px 0 18px;font-size:var(--be);line-height:1.55;color:var(--phu)}
+.cong{margin-top:auto;display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;background:rgba(255,255,255,.13);transition:background-color .2s,color .2s}
+.cong svg{width:13px;height:13px;stroke-width:1.8}
+.cong::after{content:"";position:absolute;inset:0;border-radius:var(--bo-the)}
+.the-kg:hover .cong{background:var(--chu);color:var(--nen)}
+
+/* Phần 4: Thư viện */
+#thu-vien{padding-block:clamp(26px,2.1vw,40px) 0}
+.dau-muc{display:flex;justify-content:space-between;align-items:center;gap:32px;margin-bottom:clamp(16px,1.3vw,26px)}
+.bon-anh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-inline:calc(var(--mep) - var(--le))}
+.o-anh{position:relative;display:block;width:100%;padding:0;aspect-ratio:1.27;text-align:left}
+.o-anh img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.o-anh:hover img{transform:scale(1.05)}
+.o-anh span{position:absolute;inset:auto 0 0;padding:52px 18px 15px;font-size:var(--than);font-weight:500;line-height:1.4;background:linear-gradient(transparent,rgba(20,19,17,.86));transition:opacity .3s}
+@media (hover:hover){.o-anh span{opacity:0}.o-anh:hover span,.o-anh:focus-visible span{opacity:1}}
+
+/* Phần 5: Thông số */
+#thu-vien+.muc{border:0}
+.thong-so{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,66.5%);column-gap:clamp(24px,2.8vw,56px);align-items:center;margin-right:0;padding-right:var(--mep);padding-bottom:clamp(26px,2.1vw,40px)}
+.thong-so .mo-ta{margin-top:14px}
+.ds-so{display:grid;gap:14px;margin:22px 0 24px}
+.ds-so li{display:grid;grid-template-columns:22px 1fr;gap:14px}
+.ds-so svg{width:22px;height:22px;margin-top:1px;color:var(--dong)}
+.ds-so b{display:block;font-weight:500;line-height:1.5}
+.ds-so span{display:block;font-size:var(--be);line-height:1.55;color:var(--phu)}
+.ngang{aspect-ratio:16/9}
+
+/* Phần 6: Vật liệu */
+.vat-lieu{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,60%) 40px;align-items:center;gap:clamp(12px,1.2vw,22px);margin:0 var(--mep) var(--mep);padding:clamp(14px,1.15vw,22px) var(--mep) clamp(14px,1.15vw,22px) calc(var(--le) - var(--mep));border-radius:var(--bo-anh);background:var(--the-2)}
+.vat-lieu>.tron{border-color:var(--vien);background:var(--nen)}
+.vat-lieu>.tron:hover{background:var(--chu)}
+.ghi-chu{display:grid;border-radius:var(--bo-the);background:#1A1916}
+.phieu{grid-area:1/1;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,auto) auto;align-items:center;gap:clamp(16px,1.6vw,32px);padding:clamp(16px,1.25vw,24px) clamp(18px,1.9vw,38px);visibility:hidden;opacity:0;transition:opacity .35s,visibility .35s}
+.phieu.hien{visibility:visible;opacity:1}
+.nhay{align-self:start;width:clamp(32px,2.7vw,48px);height:auto;margin-top:4px;fill:var(--chu);stroke:none}
+.loi p{font-size:clamp(13.5px,.95vw,16.5px);line-height:1.58;color:#cfc9bf}
+.mau{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:11px;font-size:clamp(12px,.84vw,14.5px);color:var(--phu)}
+.mau li{display:flex;align-items:center;gap:7px}
+.mau i{width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.ten{max-width:clamp(118px,9.1vw,176px);text-align:right}
+.ten h3{font:500 clamp(15px,1.06vw,19px)/1.35 var(--serif);text-wrap:balance}
+.ten p{margin-top:4px;font-size:clamp(12px,.84vw,14.5px);line-height:1.45;color:var(--phu)}
+.anh-tron{width:clamp(92px,7.7vw,146px);aspect-ratio:1;border-radius:50%;overflow:hidden}
+.vat-lieu output{display:none}
+
+/* Phần 7: Chân trang */
+.chan-tren{display:grid;grid-template-columns:minmax(0,24%) minmax(0,1fr) minmax(0,32%);align-items:center;gap:clamp(20px,2.6vw,50px);padding:clamp(20px,1.7vw,34px) clamp(18px,1.85vw,36px) clamp(18px,1.4vw,28px) var(--le)}
+.chan dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-evenly}
+.chan dl>div{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:13px;padding-inline:clamp(10px,1.3vw,26px)}
+.chan dl>div+div{border-left:1px solid var(--vien)}
+.chan dl svg{grid-row:1/3;width:26px;height:26px;color:var(--dong)}
+.chan dt{grid-area:2/2;font-size:clamp(12px,.84vw,14.5px);line-height:1.4;color:var(--phu)}
+.chan dd{grid-area:1/2;margin:0;font-weight:500;line-height:1.5;white-space:nowrap}
+.chan-anh{position:relative;aspect-ratio:2.5}
+.chan-anh::after{content:"";position:absolute;inset:0;background:rgba(20,19,17,.2)}
+.chan-anh .nut{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%)}
+.ban-quyen{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;margin-inline:var(--mep);padding:10px calc(var(--le) - var(--mep));border-top:1px solid var(--vien);font-size:clamp(12.5px,.86vw,15px);color:var(--phu)}
+.ban-quyen div{display:flex;gap:clamp(20px,2.4vw,46px)}
+.ban-quyen a:not(.tron){display:flex;align-items:center;min-height:44px;transition:color .2s}
+.ban-quyen a:not(.tron):hover{color:var(--chu)}
+.ban-quyen .tron{justify-self:end;color:var(--chu)}
+.ban-quyen .tron:hover{color:var(--nen)}
+
+/* Lightbox */
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#0E0D0C;color:var(--chu)}
+dialog::backdrop{background:transparent}
+.hop{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);height:100%;padding:20px clamp(16px,3vw,40px)}
+.hop header,.hop footer{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.hop header span{font-size:14px;color:var(--phu);font-variant-numeric:tabular-nums}
+.hop img{min-height:0;object-fit:contain;padding:16px 0}
+.hop p{font:400 clamp(17px,1.6vw,22px)/1.4 var(--serif)}
+.hop footer div{display:flex;gap:10px}
+.hop .tron{width:46px;height:46px}
+
+/* Xem 360 ngay trong trang */
+.tq{overflow:hidden;overflow:clip;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.tq.keo{cursor:grabbing}
+.tq-canh{position:absolute;inset:0;overflow:hidden;background:#0E0D0C}
+.tq-khoi{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform}
+.tq-khoi>div{position:absolute;overflow:hidden;will-change:transform}
+.tq-khoi img{max-width:none;pointer-events:none}
+.tq header,.tq footer{position:absolute;inset:0 0 auto;display:flex;align-items:start;justify-content:space-between;gap:16px;padding:clamp(16px,2vw,30px);pointer-events:none}
+.tq header{padding-bottom:64px;background:linear-gradient(rgba(14,13,12,.74),transparent)}
+.tq footer{inset:auto 0 0;align-items:end;justify-content:start;padding-top:64px;background:linear-gradient(transparent,rgba(14,13,12,.8))}
+.tq header>*,.tq footer>*{pointer-events:auto}
+.tq header .tron{width:46px;height:46px;background:rgba(20,19,17,.6)}
+.tq header .tron:hover{background:var(--chu)}
+#tq-ten b{display:block;font:400 clamp(24px,2.3vw,36px)/1.25 var(--serif)}
+#tq-ten span{display:block;margin-top:4px;font-size:14px;color:#dcd7cd}
+#tq-moc button{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:8px;padding:4px;will-change:transform}
+#tq-moc i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:1.5px solid var(--chu);background:rgba(20,19,17,.55);transition:background-color .2s,color .2s}
+#tq-moc button:hover i,#tq-moc button:focus-visible i{background:var(--chu);color:var(--nen)}
+#tq-moc svg{width:21px;height:21px;stroke-width:1.8}
+#tq-moc span{padding:4px 13px;border-radius:99px;background:rgba(20,19,17,.8);font-size:14px;font-weight:500;line-height:1.5;white-space:nowrap}
+#tq-phong{position:relative;display:flex;gap:8px;flex:1;min-width:0;padding:4px 34px 4px 10px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 10px calc(100% - 34px),transparent);mask:linear-gradient(90deg,transparent,#000 10px calc(100% - 34px),transparent)}
+#tq-phong::-webkit-scrollbar{display:none}
+#tq-phong button{flex:none;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--vien-ro);background:rgba(20,19,17,.72);font-size:14px;transition:border-color .2s}
+#tq-phong button:hover{border-color:var(--chu)}
+#tq-phong [aria-current=true]{background:var(--chu);color:var(--nen);font-weight:500}
+.tq-ban-do{position:relative;flex:none;height:min(36vh,310px);aspect-ratio:895/1800;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--vien-ro)}
+.tq-ban-do i{position:absolute;width:84px;height:84px;margin:-42px;border-radius:50%;background:conic-gradient(from -46deg,rgba(200,169,126,.82) 92deg,transparent 0);pointer-events:none}
+.tq-ban-do button{position:absolute;display:grid;place-items:center;width:24px;height:24px;margin:-12px;padding:0}
+.tq-ban-do button::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--chu);box-shadow:0 0 0 2px var(--nen)}
+.tq-ban-do [aria-current=true]::after{background:var(--dong)}
+#tq-bao{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);width:max-content;max-width:88vw;padding:13px 24px;border-radius:99px;background:rgba(20,19,17,.86);text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}
+#tq-bao.hien{opacity:1}
+@media (max-width:720px),(max-height:520px){.tq-ban-do{display:none}#tq-moc i{width:48px;height:48px}}
+
+@media (min-width:1181px) and (max-width:1300px){
+  .dau{gap:12px}.menu a{padding:0 9px}.dau>.nut{padding-left:15px;gap:9px;font-size:12.5px}
+}
+@media (max-width:1180px){
+  .dau{grid-template-columns:1fr auto auto;gap:10px}
+  .dau .mo-menu{display:grid;width:44px;height:44px;background:rgba(20,19,17,.55)}
+  .menu{display:none;position:absolute;right:var(--le);top:76px;flex-direction:column;min-width:240px;padding:8px;border-radius:var(--bo-the);background:rgba(20,19,17,.96);border:1px solid var(--vien)}
+  .menu.mo{display:flex}
+  .menu a{min-height:46px;padding:0 16px;font-size:15px}
+  .khong-gian{grid-template-columns:minmax(0,1fr)}
+  .sau-the{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .thong-so{grid-template-columns:minmax(0,1fr) minmax(0,58%)}
+  .vat-lieu{grid-template-columns:40px minmax(0,1fr) 40px;padding:26px var(--mep) 18px}
+  .vat-lieu>div:first-child{grid-column:1/-1;padding-left:calc(var(--le) - 2*var(--mep));margin-bottom:8px}
+  .chan-tren{grid-template-columns:minmax(0,1fr) minmax(0,46%);padding-block:28px}
+  .chan dl{grid-column:1/-1;grid-row:2;justify-content:start}
+  .chan dl>div:first-child{padding-left:0}
+}
+@media (max-width:900px){
+  :root{--than:15.5px;--be:14px;--khoang:44px;--lon:33px;--vua:29px}
+  .trang{width:calc(100% - 16px);margin-block:8px}
+  .hero{aspect-ratio:auto;height:max(calc(100svh - 20px),820px);max-height:none}
+  .hero::after{background:linear-gradient(180deg,rgba(20,19,17,.42),transparent 18%,transparent 38%,rgba(20,19,17,.8) 58%,rgba(20,19,17,.96) 74%)}
+  .san-khau{top:0;left:calc(50cqw - var(--w) * .45)}
+  .chu-lon{left:45%;right:auto;transform:translateX(-50%);font-size:13.4vw;animation:none}
+  .chu-phu{left:calc(45% - 2.1vw);top:calc(33.7% + 1.3vw);font-size:clamp(11px,1.6vw,15px)}
+  .hero-duoi{grid-template-columns:minmax(0,1fr);justify-items:start;gap:22px;inset:auto 18px 18px}
+  .slogan h2{font-size:clamp(20px,6vw,25px)}.slogan .est{margin-top:20px}
+  .the-so{order:3;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .the-so li{padding:13px}.the-so b,.the-so li:last-child b{font-size:18px}.the-so span{font-size:12px}
+  .gioi-thieu,.thong-so{grid-template-columns:minmax(0,1fr);row-gap:34px}
+  .anh-lon{order:2;aspect-ratio:1.5}
+  .the-noi{left:14px;bottom:14px}
+  .cau-chuyen{grid-template-columns:minmax(0,1fr);gap:14px;order:1;margin-top:0;padding-top:20px}
+  .bon-anh{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .thong-so{padding-right:calc(var(--le) - var(--mep));margin-right:var(--mep)}
+  .chan-tren{grid-template-columns:minmax(0,1fr)}
+  .chan-tren>*{grid-column:1;grid-row:auto}
+}
+@media (max-width:640px){
+  .vat-lieu{grid-template-columns:44px auto 44px;justify-content:space-between;row-gap:14px;padding:24px 14px 16px}
+  .vat-lieu>.ghi-chu{grid-column:1/-1;grid-row:2}
+  .vat-lieu>.tron{grid-row:3;width:44px;height:44px}
+  .vat-lieu output{display:block;grid-row:3;text-align:center;font-size:14px;color:var(--phu);font-variant-numeric:tabular-nums}
+  .vat-lieu>div:first-child{padding-left:6px}
+  .phieu{grid-template-columns:auto minmax(0,1fr);align-content:start;gap:16px;padding:20px 18px}
+  .phieu .anh-tron{grid-area:1/1;width:84px}.phieu .ten{grid-area:1/2;max-width:none;text-align:left}.ten h3{font-size:18px}
+  .phieu .loi{grid-column:1/-1}.nhay{display:none}.loi p{font-size:15px}.mau{font-size:13px}
+}
+@media (max-width:560px){
+  .hero{--w:calc((100cqh + 60px) * 1500 / 1100);height:max(calc(100svh - 20px),900px)}
+  .san-khau{top:-60px;left:calc(50cqw - var(--w) * .355)}
+  .chu-lon{left:35.5%;top:calc(32.6% - .908em)}
+  .chu-phu{left:35.5%;top:calc(32.6% + 9px);transform:translateX(-50%);margin-right:-.22em;font-size:9.5px;font-weight:500;letter-spacing:.22em;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+  .dau>.nut{display:none}
+  .the-so{grid-template-columns:1fr;gap:6px}
+  .the-so li{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:12px;padding:10px 16px}
+  .the-so b,.the-so li:last-child b{font-size:16.5px}.the-so span{margin:0}
+  .sau-the{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .the-kg{padding:18px 15px 15px}.the-kg h3{font-size:17px}
+  .ba-cot{grid-template-columns:minmax(0,1fr);gap:18px}
+  .ba-cot li{display:grid;grid-template-columns:32px 1fr;column-gap:16px}.ba-cot svg{grid-row:1/3}.ba-cot h3{margin:0;font-size:17px}.ba-cot p{font-size:14px;margin-top:2px}
+  .dau-muc{flex-direction:column;align-items:start;gap:20px}
+  .bon-anh{gap:8px}.o-anh span{padding:44px 12px 11px;font-size:13px}
+  .anh-lon{aspect-ratio:1.1}
+  .chan dl{grid-template-columns:minmax(0,1fr);gap:16px}
+  .chan dl>div,.chan dl>div+div{justify-content:start;padding:0;border:0}
+  .chan-anh{aspect-ratio:1.6}
+  .ban-quyen{grid-template-columns:1fr auto;padding-block:16px}
+  .ban-quyen div{grid-row:1;grid-column:1/-1;justify-content:start}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="bo-qua" href="#y-tuong">Đến nội dung chính</a>
+
+<svg hidden>
+  <symbol id="i-phai" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-trai" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></symbol>
+  <symbol id="i-len" viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></symbol>
+  <symbol id="i-lui" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-toi" viewBox="0 0 24 24"><path d="M9.500 5.5L16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-cong" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="i-dong" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+  <symbol id="i-nhay" viewBox="0 0 44 34"><path d="M17 1C7 4 1 11.500 1 21.500 1 28.500 5 33 10.500 33c5 0 8.500-3.600 8.500-8.300 0-4.600-3.300-7.900-7.700-7.900h-1C11 12 13.500 8.300 18.500 5.500zM41 1c-10 3-16 10.500-16 20.500C25 28.500 29 33 34.500 33c5 0 8.500-3.600 8.500-8.300 0-4.600-3.300-7.900-7.700-7.900h-1c.7-4.800 3.200-8.500 8.200-11.300z"/></symbol>
+  <symbol id="i-chul" viewBox="0 0 32 32"><path d="M5 4h11v14h11v10H5zM5 18h11v10"/></symbol>
+  <symbol id="i-la" viewBox="0 0 32 32"><path d="M16 28V13M16 21c-7 0-10-4-10-10 6 0 10 3 10 10zM16 16c0-7 4-11 11-11 0 7-4 11-11 11z"/></symbol>
+  <symbol id="i-thuoc" viewBox="0 0 32 32"><path d="M4 21L21 4l7 7-17 17zM9 16l3 3M13 12l4 4M17 8l3 3"/></symbol>
+  <symbol id="i-sofa" viewBox="0 0 32 32"><path d="M7 14V9a3 3 0 013-3h12a3 3 0 013 3v5M4 15a3 3 0 016 0v4h12v-4a3 3 0 016 0v9H4zM7 24v3M25 24v3"/></symbol>
+  <symbol id="i-giuong" viewBox="0 0 32 32"><path d="M4 26V7M4 22h24v4M28 22v-4a4 4 0 00-4-4H4M8 14v-3h7v3"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 32 32"><path d="M7 5h18v12H7zM16 17v4M3 21h26M6 21v7M26 21v7"/></symbol>
+  <symbol id="i-xe" viewBox="0 0 32 32"><path d="M4 22v-6l4-2 3-6h10l3 6 4 2v6zM8 14h16M8 22v3M24 22v3M8 18h3M21 18h3"/></symbol>
+  <symbol id="i-mong" viewBox="0 0 32 32"><path d="M12 4h8v14h-8zM7 18h18v5H7zM3 23h26v5H3z"/></symbol>
+  <symbol id="i-chau" viewBox="0 0 32 32"><path d="M4 17h24c0 5-4 8-9 8h-6c-5 0-9-3-9-8zM13 25v3h6v-3M11 17V9a4 4 0 018 0v2M8 17v-3M8 14h6"/></symbol>
+  <symbol id="i-nuoc" viewBox="0 0 32 32"><path d="M4 10h24v17H4zM12 10v17M20 10v17M4 16h8M12 18h8M20 20h8M8 10V5"/></symbol>
+  <symbol id="i-nguoi" viewBox="0 0 32 32"><path d="M16 16a5.500 5.500 0 100-11 5.500 5.500 0 000 11zM5 28c0-6 4.500-9 11-9s11 3 11 9"/></symbol>
+  <symbol id="i-lich" viewBox="0 0 32 32"><path d="M5 7h22v20H5zM5 13h22M11 4v6M21 4v6M11 19h3M18 19h3"/></symbol>
+  <symbol id="i-nha" viewBox="0 0 32 32"><path d="M3 15L16 5l13 10M7 12v15h18V12M13 27v-8h6v8"/></symbol>
+</svg>
+
+<div class="trang">
+<header class="khoi hero" id="tong-quan">
+  <div class="san-khau">
+    <img data-anh="heroNen" alt="Mặt tiền nhà Long lúc hoàng hôn, tường đá ghép, cửa sổ tròn viền gỗ và cổng gỗ" fetchpriority="high">
+    <h1 class="chu-lon"><span>LONG</span> <span>HOUSE</span></h1>
+    <img data-anh="heroMaiNha" alt="">
+    <p class="chu-phu">MODERN L-SHAPED RESIDENCE</p>
+  </div>
+
+  <div class="dau">
+    <a class="logo" href="#tong-quan">LONG RESIDENCE<small>ARCHITECTURE AND LIVING</small></a>
+    <nav class="menu" id="menu" aria-label="Menu chính">
+      <a href="#tong-quan" aria-current="page">Tổng quan</a>
+      <a href="#y-tuong">Ý tưởng</a>
+      <a href="#khong-gian">Không gian</a>
+      <a href="#thu-vien">Thư viện 3D</a>
+      <a href="#thong-so">Thông số</a>
+      <a href="#vat-lieu">Vật liệu</a>
+      <a data-lien-ket="thamQuan360" target="_blank" rel="noopener">Tham quan 360</a>
+    </nav>
+    <a class="nut nut-chinh" data-lien-ket="thamQuan360" target="_blank" rel="noopener">Xem tham quan 360<i><svg><use href="#i-phai"/></svg></i></a>
+    <button class="tron mo-menu" aria-label="Mở menu" aria-expanded="false" aria-controls="menu"><svg><use href="#i-menu"/></svg></button>
+  </div>
+
+  <div class="hero-duoi">
+    <div class="slogan">
+      <h2>Kiến trúc tối giản.<br>Không gian sống trọn&nbsp;vẹn.</h2>
+      <p>Nhà chữ&nbsp;L một tầng, kín đáo với ngõ và mở về phía hiên gỗ, sân&nbsp;vườn.</p>
+      <p class="est">EST. 2026</p>
+    </div>
+    <a class="nut nut-chinh nut-to" href="#khong-gian">Khám phá không gian<i><svg><use href="#i-phai"/></svg></i></a>
+    <ul class="the-so">
+      <li><b>128,9&nbsp;m²</b><span>Tổng diện tích khu&nbsp;đất</span></li>
+      <li><b>90,6&nbsp;m²</b><span>Diện tích xây dựng (2&nbsp;PN, 1&nbsp;phòng làm việc, 2&nbsp;WC)</span></li>
+      <li><b>Chữ L 1 tầng</b><span>Cổng Tây Nam, cửa&nbsp;chính Đông&nbsp;Nam</span></li>
+    </ul>
+  </div>
+</header>
+
+<main class="khoi">
+<section class="muc gioi-thieu" id="y-tuong">
+  <div>
+    <p class="nhan">Về ngôi nhà</p>
+    <h2 class="tieu-de">Thiết kế có chủ đích.<br>Tỉ mỉ từng chi&nbsp;tiết.</h2>
+    <p class="mo-ta">Ngôi nhà chữ&nbsp;L một tầng xây sát ranh hai bên và phía sau, dồn khoảng trống ra phía trước làm sân vườn, hiên và chỗ đỗ&nbsp;xe. Mặt tiền Tây&nbsp;Nam kín đáo với đá ghép đen và ô cửa tròn viền gỗ. Phòng khách và cửa chính mở ra hiên gỗ hướng Đông&nbsp;Nam.</p>
+    <ul class="ba-cot">
+      <li><svg><use href="#i-chul"/></svg><h3>Bố cục chữ&nbsp;L tối&nbsp;ưu</h3><p>Góc lõm thành sân, hiên và chỗ đỗ&nbsp;xe.</p></li>
+      <li><svg><use href="#i-la"/></svg><h3>Gắn kết sân&nbsp;vườn</h3><p>Phòng khách nhìn ra vườn, hồ&nbsp;cá.</p></li>
+      <li><svg><use href="#i-thuoc"/></svg><h3>Chuẩn kỹ thuật <span class="lien">1-1</span></h3><p>Bản vẽ và ảnh 3D cùng kích&nbsp;thước.</p></li>
+    </ul>
+    <button class="nut nut-vien" id="nut-chuyen" aria-expanded="false" aria-controls="cau-chuyen"><span>Xem câu chuyện thiết kế</span><i><svg><use href="#i-phai"/></svg></i></button>
+  </div>
+  <div class="anh-lon">
+    <div class="khung"><img data-anh="phongKhach" loading="lazy" alt="Phòng khách với sofa cong màu kem, ban thờ gỗ cạnh cửa sổ tròn và mảng tivi đá đen"></div>
+    <p class="the-noi"><small>Năm</small> <b>2026</b> <span>Tổ ấm hiện đại, bền&nbsp;vững theo thời&nbsp;gian.</span></p>
+  </div>
+  <div class="cau-chuyen" id="cau-chuyen" hidden>
+    <p>Thửa đất dài và hẹp dần về phía sau. Góc lõm của chữ&nbsp;L vì thế trở thành khoảng thở chính: hiên gỗ, chỗ đỗ xe và lối vào nhà cùng nằm ở&nbsp;đây.</p>
+    <p>Khi mở rộng ra sát ranh sau, ngôi nhà có thêm sân giặt mái kính, đưa ánh sáng vào hai phòng ngủ không giáp mặt&nbsp;ngõ. Trước nhà vệ sinh chung là khu rửa tay mở, để người này rửa tay khi người kia dùng nhà vệ&nbsp;sinh.</p>
+    <p>Ban thờ đặt trong phòng khách, cạnh cửa sổ tròn. Một vách để đồ rộng 1&nbsp;m ngăn nhẹ phòng khách với bếp mà không gian vẫn liền&nbsp;mạch. Phòng thứ ba được đổi thành phòng làm việc, nhìn ra sân&nbsp;trước.</p>
+  </div>
+</section>
+
+<section class="muc khong-gian" id="khong-gian">
+  <div>
+    <p class="nhan">Không gian sống</p>
+    <h2 class="tieu-de">Giải pháp công năng<br>cho từng khu&nbsp;vực.</h2>
+  </div>
+  <div class="sau-the">
+    <article class="the-kg"><svg><use href="#i-sofa"/></svg><h3>Phòng khách, Thờ và&nbsp;Bếp</h3><p>Không gian mở 29,8&nbsp;m² liền mạch, thoáng sáng.</p><button class="cong" data-nhom="khachBep" aria-label="Xem ảnh Phòng khách, Thờ và Bếp"><svg><use href="#i-cong"/></svg></button></article>
+    <article class="the-kg"><svg><use href="#i-giuong"/></svg><h3>Phòng ngủ Master</h3><p>Rộng 13,2&nbsp;m², có nhà vệ sinh khép kín riêng&nbsp;tư.</p><button class="cong" data-nhom="master" aria-label="Xem ảnh Phòng ngủ Master"><svg><use href="#i-cong"/></svg></button></article>
+    <article class="the-kg"><svg><use href="#i-ban"/></svg><h3>Phòng ngủ&nbsp;2 và Làm&nbsp;việc</h3><p>Ngủ&nbsp;2 rộng 12,1&nbsp;m², làm việc 10,0&nbsp;m² nhìn ra&nbsp;sân.</p><button class="cong" data-nhom="phongPhu" aria-label="Xem ảnh Phòng ngủ 2 và Phòng làm việc"><svg><use href="#i-cong"/></svg></button></article>
+    <article class="the-kg"><svg><use href="#i-chau"/></svg><h3>Khu rửa tay và Hành&nbsp;lang</h3><p>Khu rửa tay mở 2,5&nbsp;m², tủ óc chó, gương&nbsp;đèn.</p><button class="cong" data-nhom="ruaTay" aria-label="Xem ảnh Khu rửa tay và Hành lang"><svg><use href="#i-cong"/></svg></button></article>
+    <article class="the-kg"><svg><use href="#i-la"/></svg><h3>Sân vườn và Hiên&nbsp;gỗ</h3><p>Hồ cá, thác nước và hiên gỗ hướng Đông&nbsp;Nam.</p><button class="cong" data-nhom="sanVuon" aria-label="Xem ảnh Sân vườn và Hiên gỗ"><svg><use href="#i-cong"/></svg></button></article>
+    <article class="the-kg"><svg><use href="#i-xe"/></svg><h3>Sân đậu xe và Sân&nbsp;giặt</h3><p>Chỗ đỗ vừa VF&nbsp;7, sân giặt 3,0&nbsp;m² kín đáo phía&nbsp;sau.</p><button class="cong" data-nhom="xeGiat" aria-label="Xem ảnh Sân đậu xe và Sân giặt"><svg><use href="#i-cong"/></svg></button></article>
+  </div>
+</section>
+
+<section class="muc" id="thu-vien">
+  <div class="dau-muc">
+    <div>
+      <p class="nhan">Thư viện render 3D</p>
+      <h2 class="tieu-de">Những góc nhìn kể<br>câu chuyện không&nbsp;gian.</h2>
+    </div>
+    <button class="nut nut-vien" data-nhom="tatCa">Xem tất cả ảnh<i><svg><use href="#i-phai"/></svg></i></button>
+  </div>
+  <div class="bon-anh" id="bon-anh"></div>
+</section>
+
+<section class="muc thong-so" id="thong-so">
+  <div>
+    <p class="nhan">Thông số và kết cấu</p>
+    <h2 class="tieu-de">Sống hiện đại.<br>Vững chãi theo thời&nbsp;gian.</h2>
+    <p class="mo-ta">Bản vẽ 2D và phối cảnh 3D dùng chung một bộ kích thước, nên cửa, tường và đồ đạc trong ảnh nằm đúng chỗ như trên mặt&nbsp;bằng.</p>
+    <ul class="ds-so">
+      <li><svg><use href="#i-thuoc"/></svg><div><b>Kích thước đất</b><span>Mặt ngõ 6,50&nbsp;m và cạnh xéo 2,56&nbsp;m, cạnh&nbsp;sau 7,83&nbsp;m, cạnh&nbsp;phải 17,12&nbsp;m</span></div></li>
+      <li><svg><use href="#i-mong"/></svg><div><b>Kết cấu móng</b><span>Móng băng bê tông cốt thép, bê tông B20 (M250). Thiết kế sơ bộ, chờ kỹ sư kết cấu&nbsp;duyệt</span></div></li>
+      <li><svg><use href="#i-nuoc"/></svg><div><b>Hệ thống kỹ thuật</b><span>Bể phốt 3&nbsp;ngăn 4,7&nbsp;m³, cửa&nbsp;chính 2&nbsp;cánh 1440&nbsp;×&nbsp;2550&nbsp;mm</span></div></li>
+    </ul>
+    <a class="nut nut-vien" data-lien-ket="banVe" target="_blank" rel="noopener">Xem chi tiết bản vẽ<i><svg><use href="#i-phai"/></svg></i></a>
+  </div>
+  <button class="khung o-anh ngang" data-mo="06"><img data-anh="toanCanh" loading="lazy" alt="Toàn cảnh ngôi nhà lúc hoàng hôn, nhìn từ trên cao"></button>
+</section>
+
+<section class="vat-lieu" id="vat-lieu" aria-label="Vật liệu và chi tiết">
+  <div>
+    <p class="nhan">Vật liệu và chi tiết</p>
+    <h2 class="tieu-de">Sự hài hòa từ<br>vật liệu mộc&nbsp;mạc.</h2>
+  </div>
+  <button class="tron" data-buoc="-1" aria-label="Vật liệu trước"><svg><use href="#i-lui"/></svg></button>
+  <div class="ghi-chu" id="ghi-chu" aria-live="polite"></div>
+  <output id="so-vat-lieu"></output>
+  <button class="tron" data-buoc="1" aria-label="Vật liệu tiếp theo"><svg><use href="#i-toi"/></svg></button>
+</section>
+</main>
+
+<footer class="khoi chan">
+  <div class="chan-tren">
+    <h2 class="tieu-de">Tổ ấm chữ&nbsp;L -<br>Hành trình kiến&nbsp;tạo<br>không gian&nbsp;sống.</h2>
+    <dl>
+      <div><svg><use href="#i-nguoi"/></svg><dt>Chủ nhà</dt><dd>Long</dd></div>
+      <div><svg><use href="#i-lich"/></svg><dt>Năm thực hiện</dt><dd>2026</dd></div>
+      <div><svg><use href="#i-nha"/></svg><dt>Dự án</dt><dd>Nhà ở riêng</dd></div>
+    </dl>
+    <div class="khung chan-anh">
+      <img data-anh="chanTrang" loading="lazy" alt="Sân trước lúc lên đèn, VF 7 đỗ cạnh hiên gỗ">
+      <button class="nut nut-chinh nut-to" data-nhom="tatCa">Mở thư viện 3D<i><svg><use href="#i-phai"/></svg></i></button>
+    </div>
+  </div>
+  <div class="ban-quyen">
+    <p>Bản quyền © 2026 Long&nbsp;Residence</p>
+    <div><a data-lien-ket="banVe" target="_blank" rel="noopener">Bản vẽ kiến trúc</a><a data-lien-ket="thamQuan360" target="_blank" rel="noopener">Tham quan 360</a></div>
+    <a class="tron" href="#tong-quan" aria-label="Về đầu trang"><svg><use href="#i-len"/></svg></a>
+  </div>
+</footer>
+</div>
+
+<dialog id="xem-anh" aria-label="Xem ảnh toàn màn hình">
+  <div class="hop">
+    <header><span id="xa-so"></span><button class="tron" id="xa-dong" aria-label="Đóng"><svg><use href="#i-dong"/></svg></button></header>
+    <img id="xa-anh" alt="">
+    <footer><p id="xa-ten" aria-live="polite"></p><div>
+      <button class="tron" data-lat="-1" aria-label="Ảnh trước"><svg><use href="#i-trai"/></svg></button>
+      <button class="tron" data-lat="1" aria-label="Ảnh tiếp theo"><svg><use href="#i-phai"/></svg></button>
+    </div></footer>
+  </div>
+</dialog>
+
+<dialog class="tq" id="tham-quan" aria-label="Tham quan 360">
+  <div id="tq-canh"></div>
+  <div id="tq-moc"></div>
+  <p id="tq-bao" role="status"></p>
+  <header><p id="tq-ten" aria-live="polite"></p><button class="tron" id="tq-dong" aria-label="Đóng tham quan 360"><svg><use href="#i-dong"/></svg></button></header>
+  <footer><div class="tq-ban-do" id="tq-ban-do" aria-hidden="true"></div><nav id="tq-phong" aria-label="Các phòng"></nav></footer>
+</dialog>
+
+<script>
+/* =====================================================================
+   CẤU HÌNH: ĐỔI ẢNH Ở ĐÂY
+   Đường dẫn tính từ thư mục chứa index.html. Sửa xong lưu lại rồi tải lại trang.
+   ===================================================================== */
+const LON = "Ảnh quảng cáo/Ảnh gốc khổ lớn/";              // ảnh render khổ lớn 3840 × 2560
+const CAT = "Ảnh quảng cáo/Cắt sẵn cho mạng xã hội/";     // ảnh cắt sẵn, nhẹ hơn, dùng cho khung tròn
+
+const ANH = {
+  // Hero gồm 2 lớp chồng khít nhau để chữ LONG HOUSE nằm sau mái nhà.
+  // Muốn dùng 1 ảnh thường: đổi heroNen và để heroMaiNha: ""
+  heroNen:    "Ảnh cho trang web/hero-nen.jpg",
+  heroMaiNha: "Ảnh cho trang web/hero-mai-nha.webp",
+
+  phongKhach: LON + "2 Phòng khách/21 Phòng khách toàn cảnh.jpg",   // Phần 2
+  toanCanh:   LON + "1 Ngoài trời/06 Trên cao hoàng hôn.jpg",       // Phần 5
+  chanTrang:  LON + "1 Ngoài trời/09 Sân trước lên đèn.jpg",        // Phần 7
+};
+
+const LIEN_KET = {
+  thamQuan360: "10 - Dựng 3D theo hạng mục/Tham quan 360/Tham quan 360.html",
+  banVe:       "02 - Kiến trúc phương án 2/00 Kiến trúc phương án 2.pdf",
+};
+
+// Hai file trên mở ở tab mới. Nơi nào không cho mở file khác, ví dụ khung xem thử trong ứng dụng,
+// thì trang tự hiện 360 và bản vẽ ngay tại chỗ bằng các ảnh dưới đây.
+const ANH_360 = "Ảnh cho trang web/Tham quan 360/";   // ảnh 17 phòng và mặt bằng, tách từ file tham quan 360
+const BV = "02 - Kiến trúc phương án 2/";
+const BAN_VE = [
+  ["1", BV + "01 Mặt bằng.png",              "Mặt bằng"],
+  ["2", BV + "02 Mặt đứng.jpg",              "Mặt đứng"],
+  ["3", BV + "03 Phối cảnh mặt tiền.jpg",    "Phối cảnh mặt tiền"],
+  ["4", BV + "04 Phối cảnh cửa chính.jpg",   "Phối cảnh cửa chính"],
+  ["5", BV + "05 Phối cảnh bên trong.jpg",   "Phối cảnh bên trong"],
+  ["6", BV + "06 Phối cảnh từ trên cao.jpg", "Phối cảnh từ trên cao"],
+];
+
+// Toàn bộ ảnh trong thư viện: [mã, đường dẫn, tên hiện dưới ảnh]
+const THU_VIEN = [
+  ["02", LON + "1 Ngoài trời/02 Mặt tiền hoàng hôn.jpg",                "Mặt tiền lúc hoàng hôn"],
+  ["03", LON + "1 Ngoài trời/03 Mặt tiền lên đèn.jpg",                  "Mặt tiền Tây Nam lúc lên đèn"],
+  ["01", LON + "1 Ngoài trời/01 Mặt tiền ban ngày.jpg",                 "Mặt tiền ban ngày"],
+  ["04", LON + "1 Ngoài trời/04 Mặt tiền nhìn chéo.jpg",                "Mặt tiền nhìn chéo"],
+  ["06", LON + "1 Ngoài trời/06 Trên cao hoàng hôn.jpg",                "Toàn cảnh từ trên cao lúc hoàng hôn"],
+  ["07", LON + "1 Ngoài trời/07 Trên cao lên đèn.jpg",                  "Toàn cảnh từ trên cao lúc lên đèn"],
+  ["05", LON + "1 Ngoài trời/05 Trên cao ban ngày.jpg",                 "Toàn cảnh từ trên cao ban ngày"],
+  ["13", LON + "1 Ngoài trời/13 Biển tên và cửa gỗ.jpg",                "Biển tên và cửa gỗ"],
+  ["14", LON + "1 Ngoài trời/14 Biển tên lên đèn.jpg",                  "Biển tên lúc lên đèn"],
+  ["11", LON + "1 Ngoài trời/11 Vườn trước và hồ cá.jpg",               "Sân vườn và hồ cá"],
+  ["12", LON + "1 Ngoài trời/12 Hồ cá và thác nước.jpg",                "Hồ cá và thác nước"],
+  ["08", LON + "1 Ngoài trời/08 Sân trước và xe.jpg",                   "Sân trước và VF 7"],
+  ["09", LON + "1 Ngoài trời/09 Sân trước lên đèn.jpg",                 "Sân trước lúc lên đèn"],
+  ["15", LON + "1 Ngoài trời/15 Xe VF 7 dưới mái kính.jpg",             "VF 7 dưới mái kính"],
+  ["10", LON + "1 Ngoài trời/10 Hiên gỗ và cửa chính.jpg",              "Hiên gỗ và cửa chính"],
+  ["16", LON + "1 Ngoài trời/16 Phòng khách nhìn từ sân lên đèn.jpg",   "Phòng khách nhìn từ hiên lúc lên đèn"],
+  ["21", LON + "2 Phòng khách/21 Phòng khách toàn cảnh.jpg",            "Phòng khách"],
+  ["22", LON + "2 Phòng khách/22 Phòng khách nhìn thẳng sofa.jpg",      "Sofa cong nhìn từ mảng tivi"],
+  ["23", LON + "2 Phòng khách/23 Kệ tivi và tủ rượu.jpg",               "Phòng khách và bếp mở"],
+  ["24", LON + "2 Phòng khách/24 Góc cửa sổ tròn.jpg",                  "Góc cửa sổ tròn"],
+  ["25", LON + "2 Phòng khách/25 Bàn trà cận cảnh.jpg",                 "Bàn trà"],
+  ["26", LON + "2 Phòng khách/26 Cửa chính nhìn từ sofa.jpg",           "Cửa chính nhìn từ sofa"],
+  ["27", LON + "2 Phòng khách/27 Ban thờ.jpg",                          "Ban thờ cạnh cửa sổ tròn"],
+  ["28", LON + "2 Phòng khách/28 Vách để đồ và mảng tivi.jpg",          "Vách để đồ và mảng tivi"],
+  ["31", LON + "3 Bếp và bàn ăn/31 Bếp và bàn ăn toàn cảnh.jpg",        "Bếp và bàn ăn"],
+  ["32", LON + "3 Bếp và bàn ăn/32 Bàn ăn đá trắng.jpg",                "Bàn ăn đá trắng"],
+  ["33", LON + "3 Bếp và bàn ăn/33 Đảo đá đen và đèn thả.jpg",          "Đảo đá đen và đèn thả"],
+  ["34", LON + "3 Bếp và bàn ăn/34 Tủ bếp nhìn thẳng.jpg",              "Tủ bếp"],
+  ["35", LON + "3 Bếp và bàn ăn/35 Hoa và đèn thả cận cảnh.jpg",        "Hoa và đèn thả trên bàn ăn"],
+  ["41", LON + "4 Ngủ 1/41 Ngủ 1 toàn cảnh.jpg",                        "Phòng ngủ Master toàn cảnh"],
+  ["42", LON + "4 Ngủ 1/42 Ngủ 1 nhìn thẳng đầu giường.jpg",            "Phòng ngủ Master"],
+  ["43", LON + "4 Ngủ 1/43 Ngủ 1 tủ áo và bàn trang điểm.jpg",          "Tủ áo và bàn trang điểm"],
+  ["73", LON + "7 Nhà vệ sinh/73 WC ngủ 1.jpg",                         "Nhà vệ sinh khép kín"],
+  ["51", LON + "5 Ngủ 2/51 Ngủ 2 toàn cảnh.jpg",                        "Phòng ngủ 2"],
+  ["52", LON + "5 Ngủ 2/52 Ngủ 2 nhìn thẳng đầu giường.jpg",            "Phòng ngủ 2 nhìn thẳng đầu giường"],
+  ["53", LON + "5 Ngủ 2/53 Ngủ 2 tủ áo và bàn làm việc.jpg",            "Tủ áo và bàn làm việc phòng ngủ 2"],
+  ["61", LON + "6 Phòng làm việc/61 Phòng làm việc sofa.jpg",           "Phòng làm việc"],
+  ["62", LON + "6 Phòng làm việc/62 Bàn làm việc.jpg",                  "Bàn làm việc"],
+  ["63", LON + "6 Phòng làm việc/63 Phòng làm việc nhìn từ cửa sổ.jpg", "Phòng làm việc nhìn từ cửa sổ"],
+  ["64", LON + "6 Phòng làm việc/64 Phòng làm việc có người.jpg",       "Phòng làm việc khi sử dụng"],
+  ["81", LON + "8 Hành lang và sân giặt/81 Hành lang.jpg",              "Hành lang"],
+  ["82", LON + "8 Hành lang và sân giặt/82 Sân giặt.jpg",               "Sân giặt"],
+  ["75", LON + "7 Nhà vệ sinh/75 Khu rửa tay cận cảnh.jpg",             "Khu rửa tay"],
+  ["74", LON + "7 Nhà vệ sinh/74 Khu rửa tay nhìn từ hành lang.jpg",    "Khu rửa tay nhìn từ hành lang"],
+  ["76", LON + "7 Nhà vệ sinh/76 Khu rửa tay nhìn thẳng.jpg",           "Khu rửa tay và cửa nhà vệ sinh chung"],
+  ["72", LON + "7 Nhà vệ sinh/72 WC chung khổ ngang.jpg",               "Nhà vệ sinh chung"],
+  ["71", LON + "7 Nhà vệ sinh/71 WC chung.jpg",                         "Nhà vệ sinh chung, góc đứng"],
+  ["90", LON + "9 Mặt bằng nhìn từ trên xuống.png",                     "Mặt bằng nhìn từ trên xuống"],
+];
+
+// 4 ảnh nổi bật ở Phần 4: ghi mã ảnh có trong THU_VIEN
+const NOI_BAT = ["03", "11", "23", "41"];
+
+// Ảnh mở ra khi bấm dấu cộng ở 6 thẻ Không gian sống
+const NHOM = {
+  khachBep:  ["23", "21", "27", "28", "22", "24", "25", "26", "31", "32", "33", "34", "35"],
+  master:    ["42", "41", "43", "73"],
+  phongPhu:  ["51", "52", "53", "61", "62", "63"],
+  ruaTay:    ["75", "74", "76", "81", "72"],
+  sanVuon:   ["11", "12", "10", "16"],
+  xeGiat:    ["15", "08", "09", "82"],
+};
+
+// Ghi chú vật liệu ở Phần 6. viTri: điểm cần lấy trong ảnh (ngang dọc), phong: mức phóng to trong khung tròn,
+// mau: mã màu lấy từ ảnh render ban ngày và tên hiện bên cạnh
+const VAT_LIEU = [
+  { anh: CAT + "Vuông 1x1/02 Mặt tiền hoàng hôn.jpg", viTri: "24% 46%", phong: 2.1, ten: "Tường xám sáng và đá ghép đen", noi: "Mặt tiền",
+    chu: "Tường sáng màu, bề mặt nhám như bê tông mộc, đặt cạnh mảng đá ghép đen quanh ô cửa tròn. Hai tông tương phản giúp mặt tiền rõ khối mà không cần trang trí thêm.",
+    mau: [["#C3C2BE", "Tường"], ["#21272F", "Đá ghép"], ["#4F5B41", "Mảng cây"]] },
+  { anh: CAT + "Vuông 1x1/09 Sân trước lên đèn.jpg", viTri: "38% 100%", phong: 1.7, ten: "Gỗ ấm từ trong nhà ra hiên", noi: "Hiên và phòng ngủ",
+    chu: "Sàn gỗ sáng ở hai phòng ngủ, sàn gỗ nâu đỏ ngoài hiên và cửa cổng vân gỗ. Chất gỗ nối liền trong nhà với sân, làm dịu các mảng xám và đen.",
+    mau: [["#B29B80", "Sàn phòng ngủ"], ["#9A7A67", "Sàn hiên"], ["#8B634C", "Cửa cổng"]] },
+  { anh: CAT + "Vuông 1x1/24 Góc cửa sổ tròn.jpg", viTri: "34% 36%", phong: 1.8, ten: "Điểm nhấn màu đất nung", noi: "Viền mái và cửa tròn",
+    chu: "Tông nâu cam ấm chỉ xuất hiện ở vài chỗ: dải viền dưới mái và vòng gỗ quanh cửa tròn. Đủ để ngôi nhà ấm lên trên nền ngói xám đen.",
+    mau: [["#97745F", "Viền mái"], ["#825941", "Vòng cửa tròn"], ["#7A7C80", "Ngói"]] },
+];
+/* ==================== HẾT PHẦN CẤU HÌNH ==================== */
+
+const $ = (s, g = document) => g.querySelector(s), $$ = (s, g = document) => [...g.querySelectorAll(s)];
+const duong = p => p.split("/").map(encodeURIComponent).join("/");
+const tim = ma => THU_VIEN.find(a => a[0] === ma);
+
+$$("[data-anh]").forEach(i => { const p = ANH[i.dataset.anh]; p ? i.src = duong(p) : i.remove(); });
+$$("[data-lien-ket]").forEach(a => a.href = duong(LIEN_KET[a.dataset.lienKet]));
+
+const tao = (the, lop, ...con) => { const e = document.createElement(the); if (lop) e.className = lop; e.append(...con); return e; };
+
+/* 4 ảnh nổi bật */
+$("#bon-anh").append(...NOI_BAT.map(ma => {
+  const [, src, ten] = tim(ma), i = new Image();
+  i.loading = "lazy"; i.src = duong(src); i.alt = "";
+  const b = tao("button", "khung o-anh", i, tao("span", "", ten)); b.dataset.mo = ma; return b;
+}));
+
+/* Lightbox */
+const hop = $("#xem-anh"); let ds = [], vt = 0;
+function hien() {
+  const [, src, ten] = ds[vt];
+  $("#xa-anh").src = duong(src); $("#xa-anh").alt = ten;
+  $("#xa-ten").textContent = ten; $("#xa-so").textContent = `${vt + 1} / ${ds.length}`;
+  if (ds.length > 1) new Image().src = duong(ds[(vt + 1) % ds.length][1]);
+}
+function moAnh(danhSach, tu = 0) { ds = danhSach; vt = Math.max(0, tu); hien(); hop.showModal(); document.documentElement.style.overflow = "hidden"; }
+const lat = d => { vt = (vt + d + ds.length) % ds.length; hien(); };
+$$("[data-nhom]").forEach(b => b.onclick = () => moAnh(b.dataset.nhom === "tatCa" ? THU_VIEN : NHOM[b.dataset.nhom].map(tim)));
+$$("[data-mo]").forEach(b => b.onclick = () => moAnh(THU_VIEN, THU_VIEN.findIndex(a => a[0] === b.dataset.mo)));
+$$("[data-lat]").forEach(b => b.onclick = () => lat(+b.dataset.lat));
+$("#xa-dong").onclick = () => hop.close();
+hop.onclose = () => document.documentElement.style.overflow = "";
+hop.onkeydown = e => { if (e.key === "ArrowRight") lat(1); if (e.key === "ArrowLeft") lat(-1); };
+hop.onclick = e => { if (e.target.id === "xa-anh" || e.target.closest("button,p")) return; hop.close(); };
+let x0 = null;
+hop.addEventListener("touchstart", e => x0 = e.touches.length === 1 ? e.touches[0].clientX : null, { passive: true });
+hop.addEventListener("touchend", e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) lat(d < 0 ? 1 : -1); x0 = null; });
+
+/* Xem 360 ngay trong trang. Mỗi phòng là 1 ảnh ghép 6 mặt (3 × 2 ô), dựng thành khối vuông bao quanh người xem.
+   [mã ảnh, tên, ghi chú, vị trí ngang và dọc trên mặt bằng (m), hướng nhìn lúc vào (độ), lối đi: [mã phòng, nhãn, hướng]] */
+const PHONG_360 = [
+  ["duong", "Ngoài đường", "Cổng và tường rào", 5.2, -2.9, 10, [["san", "Vào sân"]]],
+  ["san", "Sân trước", "Vườn, hồ cá và chỗ đỗ xe", 4.55, 1.0, -10, [["hien", "Lên hiên"], ["duong", "Ra đường"]]],
+  ["hien", "Hiên nhà", "Trước cửa chính", 5.15, 3.9, -25, [["cua", "Vào nhà", -21.2], ["san", "Ra sân"]]],
+  ["cua", "Trong cửa chính", "Nhìn được cả khách và bếp", 3.65, 6.15, -40, [["khach", "Phòng khách"], ["an", "Bàn ăn"], ["hien", "Ra hiên", 123.2]]],
+  ["khach", "Phòng khách", "Ban thờ, mảng tivi, sofa cong, vách để đồ", 2.1, 3.45, -38, [["cua", "Cửa chính, bàn ăn"]]],
+  ["an", "Bàn ăn", "Bàn đảo đá đen, bàn ăn đá trắng", 3.88, 8.0, -68, [["bep", "Vào bếp"], ["cua", "Cửa chính"], ["hanhlang", "Hành lang"], ["lam", "Phòng làm việc", 26.1]]],
+  ["bep", "Bếp", "Tủ bếp chữ L, mặt đá", 1.25, 7.65, -32, [["an", "Bàn ăn"]]],
+  ["lam", "Phòng làm việc", "Rộng 10,0 m², nhìn ra sân trước", 5.85, 9.2, -155, [["lam2", "Cạnh cửa sổ"], ["an", "Ra bàn ăn", -83.0]]],
+  ["lam2", "Phòng làm việc, cạnh cửa sổ", "Logo L-BASE, sofa, bàn máy tính", 5.8, 6.98, 20, [["lam", "Cạnh cửa phòng"]]],
+  ["hanhlang", "Hành lang", "Lối vào các phòng ngủ", 3.88, 11.9, 0, [["ngu1a", "Phòng Master", 159.7], ["ngu2", "Phòng ngủ 2", -45.8], ["ruatay", "Khu rửa tay", -138.0], ["giat", "Sân giặt", 2.0], ["an", "Bàn ăn"]]],
+  ["ngu1a", "Phòng ngủ Master", "Phòng ngủ có WC riêng", 5.45, 10.55, 25, [["ngu1b", "Cạnh tủ áo"], ["wc2", "WC riêng", 37.2], ["hanhlang", "Hành lang", -98.4]]],
+  ["ngu1b", "Master, cạnh tủ áo", "Giường, tủ áo, bàn trang điểm", 6.2, 14.28, 125, [["ngu1a", "Cửa phòng"]]],
+  ["wc2", "WC phòng Master", "Vào từ phòng ngủ Master", 6.95, 11.0, 45, [["ngu1a", "Ra phòng Master", -64.9]]],
+  ["ruatay", "Khu rửa tay", "Chậu rửa, gương đèn, kệ để đồ", 2.72, 11.15, -160, [["wc1", "WC chung", -78.0], ["hanhlang", "Hành lang", 80.0]]],
+  ["wc1", "WC chung", "Dùng chung cho cả nhà", 1.4, 11.3, -150, [["ruatay", "Khu rửa tay", 84.0]]],
+  ["ngu2", "Phòng ngủ 2", "Giường, tủ áo và bàn học", 1.95, 12.38, 20, [["hanhlang", "Hành lang", 89.2]]],
+  ["giat", "Sân giặt", "Máy giặt, chậu giặt, có mái kính", 4.4, 14.85, -50, [["hanhlang", "Vào nhà", -145.9]]],
+];
+const moThamQuan = (() => {
+  const h = $("#tham-quan"), nen = $("#tq-canh"), RAD = Math.PI / 180, P0 = -.14;
+  const O = 1280, GIUA = 1264;                                   // cạnh mỗi ô trong ảnh ghép; phần giữa đúng 90°, phần dư để các mặt gối mép
+  const XOAY = ["Y(0", "Y(-90", "Y(180", "Y(90", "X(-90", "X(90"]; // trước, phải, sau, trái, trên, dưới
+  const [X0, Y0, X1, Y1] = [-.35, -.95, 8.45, 16.75];             // khung mặt bằng tính bằng mét
+  const phong = Object.fromEntries(PHONG_360.map(([id, ten, ghi, x, y, nhin, di]) => [id, { ten, ghi, x, y, nhin: nhin * RAD, di }]));
+  const giam = matchMedia("(prefers-reduced-motion:reduce)").matches, ngon = new Map(), phim = new Set();
+  let nay, canh, moc = [], yaw = 0, pit = P0, fov = 92, vy = 0, vp = 0, cu = "", ban = false, keo = null, daKeo = false, luc = 0, nhum = 0, hen;
+
+  const bao = (chu, ms) => {
+    const b = $("#tq-bao"); clearTimeout(hen); if (chu) b.textContent = chu;
+    b.classList.toggle("hien", !!chu); if (ms) hen = setTimeout(() => b.classList.remove("hien"), ms);
+  };
+  const tieuCu = () => {
+    const a = h.clientWidth / h.clientHeight, t = Math.tan(fov * RAD / 2);
+    return h.clientHeight / 2 / (a > 1 ? t / Math.min(a, 1.6) : t / Math.max(a, .62) * .8);
+  };
+  const thuPhong = k => fov = Math.max(38, Math.min(112, fov * k));
+
+  async function dungCanh(id) {
+    const k = 1 / (window.devicePixelRatio || 1), o = O * k, cho = [];
+    const khoi = tao("div", "tq-khoi", ...XOAY.map((x, i) => {
+      const a = new Image(); a.alt = ""; a.draggable = false; a.src = duong(ANH_360 + id + ".webp"); cho.push(a.decode());
+      a.style.cssText = `width:${3 * o}px;height:${2 * o}px;margin:${-Math.floor(i / 3) * o}px 0 0 ${-(i % 3) * o}px`;
+      const d = tao("div", "", a);
+      d.style.cssText = `width:${o}px;height:${o}px;margin:${-o / 2}px;transform:rotate${x}deg) translateZ(${-GIUA / 2 * k}px)`;
+      return d;
+    }));
+    await Promise.all(cho);
+    return tao("div", "tq-canh", khoi);
+  }
+
+  function ve() {
+    const W = h.clientWidth, H = h.clientHeight, P = tieuCu(), moi = [yaw, pit, P, W, H].join();
+    if (!canh || moi === cu) return; cu = moi;
+    canh.style.perspective = P + "px";
+    canh.firstChild.style.transform = `translateZ(${P}px) rotateX(${pit}rad) rotateY(${yaw}rad)`;
+    $("#tq-ban-do i").style.transform = `rotate(${yaw}rad)`;
+    const cp = Math.cos(pit), sp = Math.sin(pit);
+    for (const m of moc) {
+      const g = m.y - yaw, ce = Math.cos(m.p), X = Math.sin(g) * ce, Y = Math.cos(g) * ce, Z = Math.sin(m.p);
+      const q = Y * cp + Z * sp, x = W / 2 + X / q * P, y = H / 2 - (Z * cp - Y * sp) / q * P;
+      const thay = q > .12 && x > -60 && x < W + 60 && y > -60 && y < H + 60;
+      m.e.style.visibility = thay ? "" : "hidden";
+      if (thay) m.e.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+    }
+  }
+  function khung() {
+    if (!h.open) return;
+    requestAnimationFrame(khung);
+    if (!keo) { yaw += vy; pit += vp; vy *= .9; vp *= .9; if (Math.abs(vy) + Math.abs(vp) < 1e-5) vy = vp = 0; }
+    const v = .028 * fov / 92;
+    yaw += v * (phim.has("ArrowRight") - phim.has("ArrowLeft")); pit += v * (phim.has("ArrowUp") - phim.has("ArrowDown"));
+    pit = Math.max(-1.45, Math.min(1.45, pit));
+    ve();
+  }
+
+  function datPhong() {
+    const p = phong[nay], nav = $("#tq-phong"), x = (p.x - X0) / (X1 - X0) * 100 + "%", y = (Y1 - Math.max(Y0 + .3, p.y)) / (Y1 - Y0) * 100 + "%";
+    $("#tq-ten").replaceChildren(tao("b", "", p.ten), tao("span", "", p.ghi));
+    Object.assign($("#tq-ban-do i").style, { left: x, top: y });
+    moc = p.di.map(([id, ten, goc]) => {
+      const dx = phong[id].x - p.x, dy = phong[id].y - p.y, huong = goc == null ? Math.atan2(dx, dy) : goc * RAD, e = tao("button");
+      e.innerHTML = '<i><svg><use href="#i-len"/></svg></i>'; e.append(tao("span", "", ten));
+      e.onclick = () => { if (!daKeo) di(id, huong); };
+      return { e, y: huong, p: -Math.atan2(1.05, Math.max(2.8, Math.min(Math.hypot(dx, dy), 4.5))) };
+    });
+    $("#tq-moc").replaceChildren(...moc.map(m => m.e));
+    $$("[data-phong]", h).forEach(b => b.setAttribute("aria-current", b.dataset.phong === nay));
+    const b = $("[aria-current=true]", nav);
+    nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: giam ? "auto" : "smooth" });
+  }
+  const quay = toi => new Promise(ok => {                          // xoay người về phía sắp đi
+    const y0 = yaw, p0 = pit, dy = Math.atan2(Math.sin(toi - yaw), Math.cos(toi - yaw)), t0 = performance.now(); vy = vp = 0;
+    const b = t => { const k = Math.max(0, Math.min(1, (t - t0) / 350)), e = k * k * (3 - 2 * k); yaw = y0 + dy * e; pit = p0 + (P0 - p0) * e; k < 1 ? requestAnimationFrame(b) : ok(); };
+    requestAnimationFrame(b);
+  });
+  async function di(id, huong) {
+    if (ban || id === nay) return; ban = true;
+    const cho = dungCanh(id), lau = setTimeout(bao, 250, "Đang tải…"); cho.catch(() => {});
+    let moi;
+    try { if (huong != null && !giam) await quay(huong); moi = await cho; }
+    catch { clearTimeout(lau); bao("Không tải được ảnh phòng này.", 4000); ban = false; return; }
+    clearTimeout(lau); bao(""); ban = false;
+    if (!h.open) return;
+    const truoc = canh; canh = moi; nay = id; yaw = huong ?? phong[id].nhin; pit = P0; vy = vp = 0; cu = "";
+    nen.prepend(moi); datPhong(); ve();
+    if (truoc) truoc.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: huong == null ? "none" : "scale(1.3)" }], { duration: giam ? 1 : 500, easing: "ease-in-out", fill: "forwards" }).onfinish = () => truoc.remove();
+    return true;
+  }
+
+  const mb = new Image(); mb.alt = ""; mb.src = duong(ANH_360 + "mat-bang.webp"); mb.loading = "lazy";
+  $("#tq-ban-do").append(mb, tao("i"));
+  PHONG_360.forEach(([id, ten]) => {
+    const { x, y } = phong[id], cham = tao("button"), nut = tao("button", "", ten);
+    Object.assign(cham.style, { left: (x - X0) / (X1 - X0) * 100 + "%", top: (Y1 - Math.max(Y0 + .3, y)) / (Y1 - Y0) * 100 + "%" });
+    cham.tabIndex = -1; cham.title = ten; cham.dataset.phong = nut.dataset.phong = id; cham.onclick = nut.onclick = () => di(id);
+    $("#tq-ban-do").append(cham); $("#tq-phong").append(nut);
+  });
+
+  h.addEventListener("pointerdown", e => {
+    if (e.button > 0 || e.target.closest("header button,#tq-phong,.tq-ban-do")) return;
+    ngon.set(e.pointerId, [e.clientX, e.clientY]); keo = [e.clientX, e.clientY]; daKeo = false; luc = performance.now(); vy = vp = nhum = 0;
+  });
+  h.addEventListener("pointermove", e => {
+    if (!ngon.has(e.pointerId)) return;
+    ngon.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ngon.size === 2) { const [a, b] = [...ngon.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (nhum) thuPhong(nhum / d); nhum = d; daKeo = true; return; }
+    const dx = e.clientX - keo[0], dy = e.clientY - keo[1];
+    if (!daKeo) { if (Math.hypot(dx, dy) < 5) return; daKeo = true; h.classList.add("keo"); h.setPointerCapture(e.pointerId); bao(""); }
+    const s = .95 / tieuCu(), t = performance.now(), dt = Math.max(8, t - luc), gh = v => Math.max(-.035, Math.min(.035, v * 16 / dt));
+    luc = t; keo = [e.clientX, e.clientY]; yaw -= dx * s; pit += dy * s; vy = .5 * vy + .5 * gh(-dx * s); vp = .5 * vp + .5 * gh(dy * s);
+  });
+  const tha = e => {
+    if (!ngon.delete(e.pointerId)) return;
+    if (performance.now() - luc > 90) vy = vp = 0;
+    nhum = 0; keo = ngon.size ? [...ngon.values()][0] : null;
+    if (!keo) { h.classList.remove("keo"); setTimeout(() => daKeo = false, 30); }
+  };
+  h.addEventListener("pointerup", tha); h.addEventListener("pointercancel", tha);
+  h.addEventListener("wheel", e => { const n = e.target.closest("#tq-phong"); if (!n) thuPhong(Math.exp(e.deltaY * .0009)); else if (!e.deltaX) n.scrollLeft += e.deltaY; }, { passive: true });
+  h.addEventListener("keydown", e => { if (e.key.startsWith("Arrow")) { phim.add(e.key); e.preventDefault(); } else if (e.key === "+" || e.key === "=") thuPhong(.9); else if (e.key === "-") thuPhong(1.1); });
+  h.addEventListener("keyup", e => phim.delete(e.key)); addEventListener("blur", () => phim.clear());
+  $("#tq-dong").onclick = () => h.close();
+  h.onclose = () => {
+    document.documentElement.style.overflow = ""; nen.replaceChildren(); $("#tq-moc").replaceChildren(); bao("");
+    canh = nay = undefined; moc = []; keo = null; ngon.clear(); phim.clear(); h.classList.remove("keo"); fov = 92;
+  };
+  return () => {
+    h.showModal(); document.documentElement.style.overflow = "hidden"; requestAnimationFrame(khung);
+    di(PHONG_360[0][0]).then(ok => { if (ok) bao("Kéo để nhìn quanh, bấm mũi tên để sang phòng khác", 4500); });
+  };
+})();
+
+/* Trang không có địa chỉ gốc thì không mở được file khác: xem 360 và bản vẽ ngay tại chỗ */
+let moDuocFile = true;
+try { new URL("a", document.baseURI); } catch { moDuocFile = false; }
+const TAI_CHO = { thamQuan360: moThamQuan, banVe: () => moAnh(BAN_VE) };
+if (!moDuocFile) $$("[data-lien-ket]").forEach(a => a.onclick = e => { e.preventDefault(); TAI_CHO[a.dataset.lienKet](); });
+
+/* Vật liệu */
+let vl = 0;
+$("#ghi-chu").append(...VAT_LIEU.map(v => {
+  const a = new Image(); a.loading = "lazy"; a.src = duong(v.anh); a.alt = "";
+  a.style.objectPosition = a.style.transformOrigin = v.viTri || "50% 50%"; a.style.transform = `scale(${v.phong || 1})`;
+  const mau = (v.mau || []).map(([ma, ten]) => { const o = tao("i"); o.style.background = ma; return tao("li", "", o, ten); });
+  const d = tao("div", "phieu", tao("div", "loi", tao("p", "", v.chu), tao("ul", "mau", ...mau)), tao("div", "ten", tao("h3", "", v.ten), tao("p", "", v.noi)), tao("div", "anh-tron", a));
+  d.insertAdjacentHTML("afterbegin", '<svg class="nhay" viewBox="0 0 44 34"><use href="#i-nhay"/></svg>'); return d;
+}));
+function hienVatLieu() {
+  $$("#ghi-chu > div").forEach((d, i) => d.classList.toggle("hien", i === vl));
+  $("#so-vat-lieu").textContent = `${vl + 1} / ${VAT_LIEU.length}`;
+}
+$$("[data-buoc]").forEach(b => b.onclick = () => { vl = (vl + +b.dataset.buoc + VAT_LIEU.length) % VAT_LIEU.length; hienVatLieu(); });
+hienVatLieu();
+
+/* Câu chuyện thiết kế và menu điện thoại */
+$("#nut-chuyen").onclick = e => {
+  const c = $("#cau-chuyen"); c.hidden = !c.hidden;
+  e.currentTarget.setAttribute("aria-expanded", !c.hidden);
+  $("span", e.currentTarget).textContent = c.hidden ? "Xem câu chuyện thiết kế" : "Thu gọn câu chuyện";
+};
+const menu = $("#menu"), nutMenu = $(".mo-menu");
+const datMenu = m => { menu.classList.toggle("mo", m); nutMenu.setAttribute("aria-expanded", m); nutMenu.setAttribute("aria-label", m ? "Đóng menu" : "Mở menu"); };
+nutMenu.onclick = () => datMenu(!menu.classList.contains("mo"));
+document.addEventListener("click", e => { if (!e.target.closest(".mo-menu") && menu.classList.contains("mo")) datMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && menu.classList.contains("mo")) { datMenu(false); nutMenu.focus(); } });
+</script>
+</body>
+</html>
