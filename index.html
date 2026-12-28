@@ -498,6 +498,10 @@ dialog::backdrop{background:transparent}
 const LON = "Ảnh quảng cáo/Ảnh gốc khổ lớn/";              // ảnh render khổ lớn 3840 × 2560
 const CAT = "Ảnh quảng cáo/Cắt sẵn cho mạng xã hội/";     // ảnh cắt sẵn, nhẹ hơn, dùng cho khung tròn
 
+// Trang hiện bản ảnh nhẹ trong thư mục này, tự chọn cỡ 960 hoặc 1920 px theo màn hình. Ảnh nào chưa có bản nhẹ thì dùng ảnh gốc.
+// Thay hoặc thêm ảnh gốc xong thì chạy lại file tao-anh-nhe.py trong thư mục này.
+const NHE = "Ảnh cho trang web/Ảnh nhẹ/";
+
 const ANH = {
   // Hero gồm 2 lớp chồng khít nhau để chữ LONG HOUSE nằm sau mái nhà.
   // Muốn dùng 1 ảnh thường: đổi heroNen và để heroMaiNha: ""
@@ -611,25 +615,43 @@ const $ = (s, g = document) => g.querySelector(s), $$ = (s, g = document) => [..
 const duong = p => p.split("/").map(encodeURIComponent).join("/");
 const tim = ma => THU_VIEN.find(a => a[0] === ma);
 
-$$("[data-anh]").forEach(i => { const p = ANH[i.dataset.anh]; p ? i.src = duong(p) : i.remove(); });
+/* Ảnh nhẹ: rong là bề rộng cần hiện tính bằng điểm ảnh thật của màn hình */
+const mucNet = Math.min(devicePixelRatio || 1, 3), THU_MUC_GOC = "Ảnh quảng cáo/";
+const banNhe = (p, rong) => p.startsWith(THU_MUC_GOC) ? NHE + p.slice(THU_MUC_GOC.length).replace(/\.\w+$/, rong > 1056 ? "-1920.webp" : "-960.webp") : p;
+function datAnh(i, p, rong) {
+  const nhe = banNhe(p, rong);
+  i.onerror = nhe === p ? null : () => { i.onerror = null; i.src = duong(p); };
+  i.src = duong(nhe);
+}
+const datTheoKhung = (i, p) => { const r = i.getBoundingClientRect(); datAnh(i, p, Math.max(r.width, r.height * 1.5) * Math.min(mucNet, 2)); };
+
+$$("[data-anh]").forEach(i => { const p = ANH[i.dataset.anh]; p ? datTheoKhung(i, p) : i.remove(); });
 $$("[data-lien-ket]").forEach(a => a.href = duong(LIEN_KET[a.dataset.lienKet]));
 
 const tao = (the, lop, ...con) => { const e = document.createElement(the); if (lop) e.className = lop; e.append(...con); return e; };
 
 /* 4 ảnh nổi bật */
 $("#bon-anh").append(...NOI_BAT.map(ma => {
-  const [, src, ten] = tim(ma), i = new Image();
-  i.loading = "lazy"; i.src = duong(src); i.alt = "";
+  const [, , ten] = tim(ma), i = new Image();
+  i.loading = "lazy"; i.alt = "";
   const b = tao("button", "khung o-anh", i, tao("span", "", ten)); b.dataset.mo = ma; return b;
 }));
+$$("#bon-anh [data-mo]").forEach(b => datTheoKhung($("img", b), tim(b.dataset.mo)[1]));
 
 /* Lightbox */
 const hop = $("#xem-anh"); let ds = [], vt = 0;
 function hien() {
   const [, src, ten] = ds[vt];
-  $("#xa-anh").src = duong(src); $("#xa-anh").alt = ten;
+  const a = $("#xa-anh"), rong = Math.min(innerWidth, innerHeight * 1.5) * mucNet;
+  datAnh(a, src, rong); a.alt = ten;
+  // Màn hình rất nét hoặc rất lớn: hiện bản nhẹ trước, tải xong ảnh gốc thì thay vào
+  if (rong > 2100 && banNhe(src, rong) !== src) {
+    const goc = new Image(), luc = ds[vt];
+    goc.onload = () => { if (hop.open && ds[vt] === luc) { a.onerror = null; a.src = goc.src; } };
+    goc.src = duong(src);
+  }
   $("#xa-ten").textContent = ten; $("#xa-so").textContent = `${vt + 1} / ${ds.length}`;
-  if (ds.length > 1) new Image().src = duong(ds[(vt + 1) % ds.length][1]);
+  if (ds.length > 1) new Image().src = duong(banNhe(ds[(vt + 1) % ds.length][1], rong));
 }
 function moAnh(danhSach, tu = 0) { ds = danhSach; vt = Math.max(0, tu); hien(); hop.showModal(); document.documentElement.style.overflow = "hidden"; }
 const lat = d => { vt = (vt + d + ds.length) % ds.length; hien(); };
@@ -808,12 +830,13 @@ if (!moDuocFile) $$("[data-lien-ket]").forEach(a => a.onclick = e => { e.prevent
 /* Vật liệu */
 let vl = 0;
 $("#ghi-chu").append(...VAT_LIEU.map(v => {
-  const a = new Image(); a.loading = "lazy"; a.src = duong(v.anh); a.alt = "";
+  const a = new Image(); a.loading = "lazy"; a.alt = "";
   a.style.objectPosition = a.style.transformOrigin = v.viTri || "50% 50%"; a.style.transform = `scale(${v.phong || 1})`;
   const mau = (v.mau || []).map(([ma, ten]) => { const o = tao("i"); o.style.background = ma; return tao("li", "", o, ten); });
   const d = tao("div", "phieu", tao("div", "loi", tao("p", "", v.chu), tao("ul", "mau", ...mau)), tao("div", "ten", tao("h3", "", v.ten), tao("p", "", v.noi)), tao("div", "anh-tron", a));
   d.insertAdjacentHTML("afterbegin", '<svg class="nhay" viewBox="0 0 44 34"><use href="#i-nhay"/></svg>'); return d;
 }));
+$$("#ghi-chu .anh-tron img").forEach((i, n) => datTheoKhung(i, VAT_LIEU[n].anh));
 function hienVatLieu() {
   $$("#ghi-chu > div").forEach((d, i) => d.classList.toggle("hien", i === vl));
   $("#so-vat-lieu").textContent = `${vl + 1} / ${VAT_LIEU.length}`;
