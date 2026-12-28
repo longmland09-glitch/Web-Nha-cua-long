@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xem nhà 3D từng phần | Nhà của Long</title>
+<meta name="description" content="Mô hình 3D của ngôi nhà, tách riêng móng, thân nhà, phòng, mái, điện, cấp nước và thoát nước. Bấm vào từng món để xem kích thước và cao độ.">
+<meta name="theme-color" content="#181715">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23181715'/%3E%3Cpath d='M6 16 16 8l10 8v9H6z' fill='none' stroke='%23C8A97E' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="trang.css">
+</head>
+<body class="dang-tai">
+<svg hidden>
+  <symbol id="i-ve" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-goc" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-cat" viewBox="0 0 24 24"><path d="M5 20V9l7-5 7 5v11zM2 13h3m14 0h3M8 13h2m4 0h2"/></symbol>
+  <symbol id="i-do" viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21zM7 12l2 2m1-5l3 3m0-6l2 2"/></symbol>
+  <symbol id="i-nhan" viewBox="0 0 24 24"><path d="M4 5h16v10h-9l-4 4v-4H4zM8 9h8M8 12h5"/></symbol>
+  <symbol id="i-gui" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.5 1.500M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.700l1.500-1.5"/></symbol>
+  <symbol id="i-dong" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-len" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-tim" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.500L20 20"/></symbol>
+</svg>
+
+<canvas id="hinh" tabindex="0" aria-label="Mô hình 3D của ngôi nhà. Dùng phím mũi tên để xoay, phím cộng trừ để phóng to, thu nhỏ."></canvas>
+<svg id="do-ve" aria-hidden="true"><line/><circle r="5"/><circle r="5"/></svg>
+<div id="nhan"></div>
+
+<nav id="phan" class="tam" aria-label="Các phần của ngôi nhà">
+  <header><a class="ve" href="../index.html"><svg><use href="#i-ve"/></svg><span>Trang chính</span></a><h1>Nhà của Long, xem 3D từng phần</h1></header>
+  <div id="ds-phan"></div>
+</nav>
+
+<aside id="bang" class="tam" aria-label="Thông tin của phần đang xem">
+  <button id="keo-bang" aria-expanded="false" aria-controls="than-bang"><span id="ten-phan"></span><i>Chi tiết<svg><use href="#i-len"/></svg></i></button>
+  <div id="than-bang"></div>
+</aside>
+
+<div id="dung-cu" class="tam" role="toolbar" aria-label="Công cụ xem">
+  <button data-cu="goc" aria-expanded="false"><svg><use href="#i-goc"/></svg><span>Góc nhìn</span></button>
+  <button data-cu="cat" aria-expanded="false"><svg><use href="#i-cat"/></svg><span>Cắt ngang</span></button>
+  <button data-cu="do" aria-pressed="false"><svg><use href="#i-do"/></svg><span>Đo</span></button>
+  <button data-cu="nhan" aria-pressed="true"><svg><use href="#i-nhan"/></svg><span>Tên</span></button>
+  <button data-cu="gui"><svg><use href="#i-gui"/></svg><span>Gửi cho thợ</span></button>
+</div>
+<div id="hop-goc" class="tam hop" hidden>
+  <button data-goc="phoi">Phối cảnh</button><button data-goc="tren">Từ trên</button><button data-goc="truoc">Phía trước</button><button data-goc="sau">Phía sau</button><button data-goc="trai">Bên trái</button><button data-goc="phai">Bên phải</button>
+</div>
+<div id="hop-cat" class="tam hop" hidden>
+  <label for="cat">Bỏ phần phía trên <b id="so-cat"></b></label>
+  <input id="cat" type="range" min="-115" max="600" step="5" value="600">
+  <button id="bo-cat">Bỏ cắt</button>
+</div>
+
+<div id="bao" role="status" aria-live="polite"></div>
+<div id="cho"><i></i><p>Đang mở mô hình</p></div>
+
+<noscript><p class="loi">Trang này cần bật JavaScript để xem mô hình 3D.</p></noscript>
+<script src="mo-hinh/bang.js"></script>
+<script src="noi-dung.js"></script>
+<script src="may-ve.js"></script>
+<script src="trang.js"></script>
+</body>
+</html>
