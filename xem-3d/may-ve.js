@@ -155,7 +155,7 @@ const gopHop = ds => ds.reduce((r, h) => r ? [0, 1, 2].map(k => Math.min(r[k], h
 const DAU = "#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DShadow;\n";
 const DINH = DAU + `layout(location=0) in uvec4 aP;layout(location=1) in uvec4 aN;
 uniform mat4 uVP;uniform vec3 uLo,uLech,uMatD;uniform float uBuoc,uPx;uniform sampler2D uVL,uMon;
-out vec3 vP,vW,vN;flat out vec4 vMau,vTc;flat out float vChon;
+out vec3 vP,vW,vN;flat out vec4 vMau,vTc;flat out float vChon,vTat;
 void main(){
   vec2 e=vec2(aN.xy);e=(e-step(128.,e)*256.)/127.;
   vec3 n=vec3(e,1.-abs(e.x)-abs(e.y));
@@ -164,14 +164,14 @@ void main(){
   int m=int(aN.z),o=int(aP.w);
   vMau=texelFetch(uVL,ivec2(m,0),0);vTc=texelFetch(uVL,ivec2(m,1),0);
   vec4 g=texelFetch(uMon,ivec2(o,0),0);if(g.a>.5)vMau.rgb=g.rgb;
-  vMau.rgb=pow(vMau.rgb,vec3(2.2));vec4 h=texelFetch(uMon,ivec2(o,1),0);vChon=h.r;
+  vMau.rgb=pow(vMau.rgb,vec3(2.2));vec4 h=texelFetch(uMon,ivec2(o,1),0);vChon=h.r;vTat=h.a;
   if(h.g>0.)vW+=vN*max(0.,h.b*3.*uPx*distance(vW,uMatD)-h.g*.255);
   gl_Position=uVP*vec4(vW,1.);
 }`;
-const CHUNG = `in vec3 vP,vW,vN;flat in vec4 vMau,vTc;flat in float vChon;uniform vec3 uHop0,uHop1,uBo0,uBo1,uMat;uniform vec4 uP0,uP1;out vec4 ra;
+const CHUNG = `in vec3 vP,vW,vN;flat in vec4 vMau,vTc;flat in float vChon,vTat;uniform vec3 uHop0,uHop1,uBo0,uBo1,uMat;uniform vec4 uP0,uP1;out vec4 ra;
 void cat(){if(any(lessThan(vP,uHop0))||any(greaterThan(vP,uHop1))||dot(vP,uP0.xyz)>uP0.w||dot(vP,uP1.xyz)>uP1.w||all(greaterThan(vP,uBo0))&&all(lessThan(vP,uBo1)))discard;}
 `;
-const SANG = `uniform vec3 uNang,uTroi;uniform mat4 uBN,uBT;uniform sampler2DShadow uKN,uKT;uniform float uTich;
+const SANG = `uniform vec3 uNang,uTroi;uniform mat4 uBN,uBT;uniform sampler2DShadow uKN,uKT;uniform float uTich,uSang,uDem;uniform highp sampler3D uKhoi;uniform vec3 uK0,uK1;
 const vec3 cNang=vec3(1.12,1.05,.93),cTroi=vec3(.60,.645,.68),cDat=vec3(.33,.31,.28);
 float bong(sampler2DShadow k,mat4 m,vec3 p,float r){
   vec3 q=(m*vec4(p,1.)).xyz*.5+.5;
@@ -188,7 +188,9 @@ vec3 anhSang(vec3 n,out float nang){
   float t=uTich>.5?2.*max(dot(n,uTroi),0.):.5+.5*n.z;
   if(uTich>.5&&t>0.)t*=bong(uKT,uBT,p+n*.02,0.);
   if(uTich<.5)t*=.88;
-  return cNang*nang+cTroi*t+cDat*(.62-.38*n.z);
+  vec3 L=(cNang*nang+cTroi*t+cDat*(.62-.38*n.z))*uSang;
+  if(uDem>0.){vec4 k=texture(uKhoi,(vW+n*.15-uK0)/(uK1-uK0));L=L*mix(vec3(1.),vec3(.55,.75,1.25),uDem)+k.rgb*mix(1.,.42+.75*max(n.z,0.),clamp(k.a/(dot(k.rgb,vec3(.333))+1e-4),0.,1.))*uDem;}
+  nang*=uSang;return L;
 }
 `;
 const CHINH = DAU + CHUNG + SANG + `uniform float uCat;
@@ -214,12 +216,14 @@ void main(){
   if(uCat>.5&&!gl_FrontFacing){ra=vec4(vec3(.055,.048,.042)+vChon*vec3(.5,.12,.0),1.);return;}
   vec3 n=normalize(vN);if(dot(n,V)<0.)n=-n;
   vec3 c=hoa(vMau.rgb,n);
-  if(vTc.b>.5){ra=vec4(mix(c*1.5+.12,vec3(1.,.35,.05),vChon*.6),1.);return;}
+  if(vTat>.3&&vTat<.8){float s=gon(vP.xy*2.7+vP.z*3.1);ra=vec4(mix(vec3(.05,.16,.36),vec3(.55,.74,.92),s)*(.55+.5*uDem),1.);return;}
+  if(vTc.b>.5&&vTat>.8)c=vec3(.42,.41,.39)*(.6+.4*dot(c,vec3(.33)));
+  else if(vTc.b>.5){ra=vec4(mix(mix(c*1.5+.12,c*2.4,uDem),vec3(1.,.35,.05),vChon*.6),1.);return;}
   float nang;vec3 L=anhSang(n,nang);
   float r=max(vTc.r,.09),kl=vTc.g,nv=max(dot(n,V),.001);
   vec3 F0=mix(vec3(.04),c,kl),F=F0+(1.-F0)*pow(1.-nv,5.)*(1.-r)*.9;
   vec3 H=normalize(V+uNang),R=reflect(-V,n);float nh=max(dot(n,H),0.),a2=r*r*r*r,d=nh*nh*(a2-1.)+1.;
-  vec3 mt=mix(cDat*1.1,cTroi*1.55,smoothstep(-.3,.45,R.z))*(.72+.5*smoothstep(-.2,.9,sin(atan(R.y,R.x)*2.+.6)));
+  vec3 mt=mix(cDat*1.1,cTroi*1.55,smoothstep(-.3,.45,R.z))*(.72+.5*smoothstep(-.2,.9,sin(atan(R.y,R.x)*2.+.6)))*uSang;
   float che=clamp(dot(L,vec3(.36)),0.,1.);
   vec3 bongLoang=mt*F*(1.-.75*r)*(.35+.65*che)+F0*min(a2/(3.14*d*d),12.)*.25*nang*cNang;
   vec3 o=c*(1.-kl*.92)*L+bongLoang;
@@ -233,10 +237,10 @@ const NET = DAU + CHUNG + `uniform vec4 uTo;void main(){cat();ra=vec4(uTo.rgb*uT
 const BONG = DAU + CHUNG + `void main(){cat();ra=vec4(1.);}`;
 const DAT_D = DAU + `uniform mat4 uVP;uniform vec4 uDat;out vec3 vW;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vW=vec3(uDat.xy+p*uDat.w,uDat.z);gl_Position=uVP*vec4(vW,1.);}`;
 const DAT = DAU + `in vec3 vW;out vec4 ra;uniform vec4 uDat;uniform vec3 uNen;` + SANG + `void main(){
-  float s;vec3 n=vec3(0.,0.,1.),L=anhSang(n,s),day=cNang*uNang.z+cTroi*(uTich>.5?2.*max(uTroi.z,0.):.88)+cDat*.24;
-  vec3 tb=cNang*uNang.z+cTroi*(uTich>.5?1.:.88)+cDat*.24;
+  float s;vec3 n=vec3(0.,0.,1.),L=anhSang(n,s),day=(cNang*uNang.z+cTroi*(uTich>.5?2.*max(uTroi.z,0.):.88)+cDat*.24)*uSang*mix(vec3(1.),vec3(.55,.75,1.25),uDem);
+  vec3 tb=(cNang*uNang.z+cTroi*(uTich>.5?1.:.88)+cDat*.24)*uSang;
   float f=1.-smoothstep(.30,.96,length(vW.xy-uDat.xy)/uDat.w);
-  ra=vec4((day-L)/tb*f,1.);}`;
+  ra=vec4(max((day-L)/tb,-9.)*f,1.);}`;
 const PHU_D = DAU + `out vec2 vU;void main(){vec2 p=vec2(gl_VertexID<<1&2,gl_VertexID&2);vU=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
 const TRON = DAU + `in vec2 vU;out vec4 ra;uniform sampler2D uA;uniform float uK;void main(){ra=vec4(texture(uA,vU).rgb,uK);}`;
 const HIEN = DAU + `in vec2 vU;out vec4 ra;uniform sampler2D uA,uB;uniform float uK,uTiLe;
@@ -253,6 +257,8 @@ class MayVe {
     this.phan = {};
     this.nen = [.62, .59, .535];           // màu nền (tuyến tính)
     this.datTam = null;                    // mặt sân giả: null = không vẽ
+    this.sang = 1; this.dem = 0;           // độ sáng trời; dem = 1 thì đèn trong nhà chiếu theo khối sáng
+    this.phu = null; this.luonVe = false;  // lớp phủ chuyển động (dòng điện, dòng nước)
     this.cam = { tam: [4, 7, 1.5], quay: .6, nghieng: .5, xa: 28, goc: 30 * RAD };
     this.vung = [0, 0, 0, 0];              // phần màn hình bị bảng che: trái, trên, phải, dưới (px)
     this.nang = chuan([.62, -.58, .92]);
@@ -297,6 +303,33 @@ class MayVe {
       return { t, f, m: new Float32Array(16) };
     });
     this.bo = null;
+    this.khoi = null; this.khoiTrong = gl.createTexture(); gl.bindTexture(gl.TEXTURE_3D, this.khoiTrong); gl.texStorage3D(gl.TEXTURE_3D, 1, gl.RGBA8, 1, 1, 1); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    this.saoSau = this._thuSao();
+    if (this.khiDung) this.khiDung();
+  }
+
+  /* Máy này có chép được độ sâu từ khung nhiều mẫu ra ảnh không. Không được thì vẽ lại độ sâu riêng */
+  _thuSao() {
+    const gl = this.gl, sau = this._anhSau(4, 4), f = gl.createFramebuffer(), b = [[gl.COLOR_ATTACHMENT0, this.dang], [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24]].map(([c, d]) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, this.soMau, d, 4, 4); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, c, gl.RENDERBUFFER, r); return r; });
+    while (gl.getError());
+    gl.viewport(0, 0, 4, 4); gl.depthMask(true); gl.clearDepth(.25); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.clearDepth(1);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, sau.f); gl.blitFramebuffer(0, 0, 4, 4, 0, 0, 4, 4, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+    let duoc = !gl.getError();
+    if (duoc) {
+      const t = gl.createTexture(), g = gl.createFramebuffer(), p = new Uint8Array(4), c = this.ct.tron;
+      gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1); gl.bindFramebuffer(gl.FRAMEBUFFER, g); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      gl.viewport(0, 0, 1, 1); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(c.c); gl.uniform1f(c.u.uK, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sau.t); gl.uniform1i(c.u.uA, 0);
+      gl.bindVertexArray(this.vaoRong); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); duoc = !gl.getError() && Math.abs(p[0] - 64) < 6;
+      gl.deleteTexture(t); gl.deleteFramebuffer(g);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); b.forEach(r => gl.deleteRenderbuffer(r)); gl.deleteTexture(sau.t); gl.deleteFramebuffer(sau.f);
+    return duoc;
+  }
+  _anhSau(w, h) {
+    const gl = this.gl, t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, w, h);
+    for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+    return { t, f };
   }
 
   _co() {
@@ -320,7 +353,8 @@ class MayVe {
       gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, cho, gl.RENDERBUFFER, b); return b;
     });
     xoa.push(["deleteFramebuffer", f], ...kho.map(b => ["deleteRenderbuffer", b]));
-    this.bo = { w, h, f, nhanh: anh(), tung: anh(), don: anh(), xoa };
+    this.bo = { w, h, f, nhanh: anh(), tung: anh(), don: anh(), sau: this._anhSau(w, h), xoa };
+    xoa.push(["deleteTexture", this.bo.sau.t], ["deleteFramebuffer", this.bo.sau.f]);
   }
 
   /* d: kết quả docMoHinh; canh: hàm chọn món được kẻ nét */
@@ -371,6 +405,8 @@ class MayVe {
   datMau(ma, ham) { const d = this.phan[ma]; if (!d) return; for (const m of d.mon) { const c = ham(m); d.anhMon.set(c ? [c >> 16, c >> 8 & 255, c & 255, 255] : [0, 0, 0, 0], m.i * 4); } this._dayMon(d); }
   /* day: ham tra ve [ban kinh that (m), do day toi thieu (px)] cho ong, day, cot thep */
   datDay(ma, ham) { const d = this.phan[ma]; if (!d) return; for (const m of d.mon) { const r = ham(m); d.anhMon[4096 + m.i * 4 + 1] = r ? Math.max(1, Math.round(r[0] * 1000)) : 0; d.anhMon[4096 + m.i * 4 + 2] = r ? Math.round(r[1] / 3 * 255) : 0; } this._dayMon(d); }
+  /* đèn: 0 sáng như vật liệu, 255 tắt, 128 màn hình đang chạy */
+  datTat(ma, ham) { const d = this.phan[ma]; if (!d) return; let k = false; for (const m of d.mon) { const v = ham(m), o = 4096 + m.i * 4 + 3; if (d.anhMon[o] !== v) { d.anhMon[o] = v; k = true; } } if (k) this._dayMon(d); }
   datChon(ds) { for (const d of Object.values(this.phan)) { let k = false; for (const m of d.mon) { const v = ds.includes(m) ? 255 : 0; if (d.anhMon[4096 + m.i * 4] !== v) { d.anhMon[4096 + m.i * 4] = v; k = true; } } if (k) { this._dayMon(d); this.gomDoan(d); } } }
   _dayMon(d) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, d.tMon); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1024, 2, gl.RGBA, gl.UNSIGNED_BYTE, d.anhMon); this.can(); }
 
@@ -383,7 +419,7 @@ class MayVe {
   _maTran(rx = 0, ry = 0) {
     const c = this.cam, t = this.truc(), f = 1 / Math.tan(c.goc / 2), a = this.rong / this.cao, n = Math.max(.04, c.xa - 45, c.xa * .01), x = c.xa + 90;
     const [T, L, P, D] = this.vung, sx = (T - P) / this.rong, sy = (D - L) / this.cao;
-    return { t, vp: nhan([f / a, 0, 0, 0, 0, f, 0, 0, -(sx + rx), -(sy + ry), (x + n) / (n - x), -1, 0, 0, 2 * x * n / (n - x), 0], nhinTu(t.mat, t.phai, t.len, t.sau)) };
+    return { t, n, x, vp: nhan([f / a, 0, 0, 0, 0, f, 0, 0, -(sx + rx), -(sy + ry), (x + n) / (n - x), -1, 0, 0, 2 * x * n / (n - x), 0], nhinTu(t.mat, t.phai, t.len, t.sau)) };
   }
   chieu(p) { const m = this.vpHien || this._maTran().vp, w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return [((m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w * .5 + .5) * this.rong, (.5 - (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w * .5) * this.cao, w > 0]; }
   tia(x, y) {
@@ -443,14 +479,17 @@ class MayVe {
       this.hen = requestAnimationFrame(u => this._khung(u));
       return;
     }
-    if (this.keoDang) { this.lanTruoc = 0; return; }
-    if (this.nua && this.mau < this.toiDa) {
+    if (this.keoDang) { this.lanTruoc = 0; if (this.luonVe) this._phuTiep(t); return; }
+    if (this.nua && this.mau < this.toiDa && !(this.luonVe && this.mau > 1 && t - (this.lanTich || 0) < 22)) {
+      this.lanTich = t;
       if (cach > 140 && this.mau > 2 && cach < 3000) this.toiDa = Math.min(this.toiDa, 16);
       this._veTich(this.mau++);
       this._hien(kep((this.mau - 3) / 9, 0, 1));
       this.hen = requestAnimationFrame(u => this._khung(u));
-    }
+    } else if (this.luonVe) this._phuTiep(t);
   }
+  /* Hình nhà đứng yên thì giữ nguyên, chỉ vẽ lại lớp chuyển động, khoảng 30 lần mỗi giây */
+  _phuTiep(t) { if (this.phuYen) return; if (t - (this.lanPhu || 0) > 28) { this.lanPhu = t; this._hien(this.kHien || 0); } this.hen = requestAnimationFrame(u => this._khung(u)); }
 
   _bong(k, huong) {
     const gl = this.gl, b = this.kb[k], gh = [];
@@ -501,6 +540,8 @@ class MayVe {
       gl.uniformMatrix4fv(u.uBN, false, this.kb[0].m); gl.uniformMatrix4fv(u.uBT, false, this.kb[1].m);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.kb[0].t); gl.uniform1i(u.uKN, 2);
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.kb[1].t); gl.uniform1i(u.uKT, 3);
+      const k = this.dem ? this.khoi : null; gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_3D, k ? k.t : this.khoiTrong); gl.uniform1i(u.uKhoi, 4);
+      gl.uniform1f(u.uSang, this.sang); gl.uniform1f(u.uDem, k ? this.dem : 0); gl.uniform3fv(u.uK0, k ? k.lo : [0, 0, 0]); gl.uniform3fv(u.uK1, k ? k.hi : [1, 1, 1]);
     };
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
     this._ve(this.ct.chinh, vp, "ro", 0, gl.TRIANGLES, sang);
@@ -513,11 +554,11 @@ class MayVe {
       gl.bindVertexArray(this.vaoRong); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.blendEquation(gl.FUNC_ADD);
     }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const to = (c, a) => u => { gl.uniform4f(u.uTo, ...c, a); gl.uniform3fv(u.uMat, t.mat); };
-    this._ve(this.ct.net, vp, "netRo", 2, gl.LINES, to([.03, .027, .024], .5));
-    this._ve(this.ct.mo, vp, "mo", 0, gl.TRIANGLES, to([.16, .15, .135], .055));
-    this._ve(this.ct.mo, vp, "moKinh", 1, gl.TRIANGLES, to([.2, .3, .33], .05));
-    this._ve(this.ct.net, vp, "netMo", 2, gl.LINES, to([.07, .064, .056], .27));
+    const toi = this.nen[1] < .2, to = (c, a) => u => { gl.uniform4f(u.uTo, ...c, a); gl.uniform3fv(u.uMat, t.mat); };
+    this._ve(this.ct.net, vp, "netRo", 2, gl.LINES, to([.03, .027, .024], this.dem ? .25 : .5));
+    this._ve(this.ct.mo, vp, "mo", 0, gl.TRIANGLES, to(...(toi ? [[.5, .53, .56], .05] : [[.16, .15, .135], .055])));
+    this._ve(this.ct.mo, vp, "moKinh", 1, gl.TRIANGLES, to(...(toi ? [[.4, .6, .66], .05] : [[.2, .3, .33], .05])));
+    this._ve(this.ct.net, vp, "netMo", 2, gl.LINES, to(...(toi ? [[.62, .65, .68], .2] : [[.07, .064, .056], .27])));
     this._ve(this.ct.chinh, vp, "kinh", 1, gl.TRIANGLES, sang);
     gl.depthFunc(gl.GREATER);
     this._ve(this.ct.net, vp, "chon", 0, gl.TRIANGLES, to([1, .36, .05], .38));
@@ -526,18 +567,20 @@ class MayVe {
     return [w, h];
   }
 
-  _chep(dich, w, h) {
+  _chep(dich, w, h, sau) {
     const gl = this.gl;
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.bo.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, dich.f);
     gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    if (sau && this.saoSau) { gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.bo.sau.f); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.DEPTH_BUFFER_BIT, gl.NEAREST); }
   }
 
   _veNhanh() {
     if (this.doiBong !== false) { this._bong(0, this.nang); this.doiBong = false; }
     const mt = this._maTran(); this.vpHien = mt.vp; this.matNhin = mt.t.mat;
     const tl = this.keoDang || this.chay ? this.tiLe : 1;
-    this._chep(this.bo.nhanh, ...this._canh(mt, false, this.nang, [0, 0, 1], tl));
-    this.tlNhanh = tl;
+    this._chep(this.bo.nhanh, ...this._canh(mt, false, this.nang, [0, 0, 1], tl), this.luonVe);
+    this.tlNhanh = tl; this.gx = [mt.n, mt.x];
+    if (this.luonVe && !this.saoSau) { const g = this.gl, b = this.bo; g.bindFramebuffer(g.FRAMEBUFFER, b.sau.f); g.viewport(0, 0, Math.round(b.w * tl), Math.round(b.h * tl)); g.depthMask(true); g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.disable(g.BLEND); g.clear(g.DEPTH_BUFFER_BIT); this._ve(this.ct.bong, mt.vp, "ro", 0, g.TRIANGLES); }
     this._hien(0);
   }
 
@@ -556,12 +599,13 @@ class MayVe {
   }
 
   _hien(k) {
-    const gl = this.gl, c = this.ct.hien;
+    const gl = this.gl, c = this.ct.hien; this.kHien = k;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.bo.w, this.bo.h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
     gl.useProgram(c.c); gl.uniform1f(c.u.uK, k); gl.uniform1f(c.u.uTiLe, this.tlNhanh || 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.bo.nhanh.t); gl.uniform1i(c.u.uA, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, (k ? this.bo.don : this.bo.nhanh).t); gl.uniform1i(c.u.uB, 1);
     gl.bindVertexArray(this.vaoRong); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (this.luonVe && this.phu) this.phu(this);
   }
 
   /* ---------- Dò món dưới ngón tay ---------- */

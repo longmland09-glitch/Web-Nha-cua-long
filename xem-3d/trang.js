@@ -85,8 +85,15 @@ function timTheo() {
 
 function trangThai(ma, m) {
   let r = AN;
+  if (P().vanHanh) {
+    if (/\(tắt\)$/.test(m.ten)) return AN;
+    if (ma === "cap-nuoc" && /^Bồn inox/.test(m.ten)) r = -1;
+    if (ma === "dien" && K().ma === "dem" && /Ống luồn|Cáp ngầm|Nguồn vào|Mạng/.test(m.nhom)) return AN;
+  }
+  const bonMo = r < 0; r = AN;
   for (const l of P().lop) if (khop(l, ma, m)) r = Math.max(r, ttLop(l));
   if (!r) return AN;
+  if (bonMo) return MO;
   if (ma === "dien" && S.mach && r === RO) {
     if (!m.mach.split(" ").includes(S.mach)) r = m.nhom === "Tủ điện" && !/^M\d/.test(m.ten) || /^(Nguồn vào)$/.test(m.nhom) ? RO : /Ống luồn|Cáp ngầm|Mạng/.test(m.nhom) ? AN : MO;
   }
@@ -148,6 +155,7 @@ function apDung() {
   }
   const p = P(); V.datTam = p.dat !== undefined && !K().tach && ttLop({ ten: "Móng", tt: AN }) === AN && !(S.phan === "tat-ca" && ["Thoát nước", "Cấp nước"].some(t => S.tt[t] === RO)) ? [4.1, 7.6, p.dat - .012, 26] : null;
   V.doiBong = true; V.can(); veNhan();
+  if (p.vanHanh) VH.sauApDung();
 }
 /* Khi xem chung nhiều hệ, ống vẫn giữ màu theo loại */
 const mauChung = (ma, m) => ma === "cap-nuoc" ? (m.nhom === "Ống lạnh" ? M_LANH : m.nhom === "Ống nóng" ? M_NONG : 0)
@@ -167,7 +175,7 @@ function hopNhin() {
 function gocNhin() { const f = phongHienTai(); return f ? { quay: f[4] ?? .5, nghieng: .92 } : { ...P().goc, ...K().goc }; }
 function vungTrong() {
   const c = s => $(s).getBoundingClientRect();
-  V.vung = rongMay.matches ? [c("#phan").right, 0, innerWidth - c("#bang").left, 60] : [0, 56, 62, innerHeight - $("#phan").getBoundingClientRect().top + 50];
+  V.vung = rongMay.matches ? [c("#phan").right, 0, innerWidth - c("#bang").left, 60] : [0, 56, 62, innerHeight - (P().vanHanh && $("#keo-bang").getAttribute("aria-expanded") === "true" ? c("#bang").top : $("#phan").getBoundingClientRect().top - 50)];
 }
 function nhinVe(ms = 750, goc = gocNhin(), f = 30 * RAD) {
   vungTrong();
@@ -182,10 +190,12 @@ async function moPhan(ma, o = {}) {
   if (o.kieu !== undefined) S.kieu = o.kieu;
   if (o.mach) S.mach = o.mach;
   if (o.phong) S.phong = o.phong;
+  if (P().vanHanh) VH.vao(); else VH.ra();
   apKieu(); dongHop(); tatDo(); V.datChon([]);
   $$("#ds-phan button").forEach(b => b.setAttribute("aria-current", b.dataset.ma === ma));
   cuonNut(dau);
   vienBang(); ghiDuong();
+  if (P().vanHanh && !rongMay.matches) moBang(true);
   await taiVaVe(lan, dau ? 0 : 750, dau);
 }
 function cuonNut(ngay) { const n = $(`#ds-phan [data-ma="${S.phan}"]`); if (!rongMay.matches && n) n.parentElement.scrollTo({ left: n.offsetLeft - innerWidth / 2 + n.offsetWidth / 2, behavior: ngay ? "auto" : "smooth" }); }
@@ -223,6 +233,8 @@ function thongBao(chu, ms = 3200) { const b = $("#bao"); clearTimeout(hanBao); i
 /* ---------- Bảng thông tin ---------- */
 const bangSo = ds => `<table class="so">${ds.map(([a, b]) => `<tr><td>${an(a)}</td><td>${an(b)}</td></tr>`).join("")}</table>`;
 function vienBang() {
+  $("#keo-bang i").firstChild.data = P().vanHanh ? "Bảng công tắc" : "Chi tiết";
+  if (P().vanHanh) return VH.bang();
   const p = P(), b = $("#than-bang"), kh = p.kieu || [], mo = (t, s, ten = "") => `<details ${s ? "open" : ""} ${ten ? `id="${ten}"` : ""}><summary>${t}</summary><div>`;
   let h = `<div id="the-mon"></div><h2>${p.ten}</h2><p>${an(p.mo)}</p>`;
   if (p.canhBao) h += `<div class="canh-bao">${an(p.canhBao)}</div>`;
@@ -242,7 +254,7 @@ function vienBang() {
 const VI_DU = { dien: "ổ tủ lạnh", "cap-nuoc": "van", "thoat-nuoc": "bể", mong: "giằng", mai: "máng", cua: "ngủ 1", than: "lanh tô", san: "cổng", phong: "giường" };
 const soGon = x => String(x).replace(".", ",");
 function capNhatBang() {
-  $("#ten-phan").textContent = S.phong ? phongHienTai()[1] : S.mach ? `Điện, mạch ${S.mach}` : S.kieu ? `${P().ten}: ${K().ten.toLowerCase()}` : P().ten;
+  $("#ten-phan").textContent = S.phong ? phongHienTai()[1] : S.mach ? `Điện, mạch ${S.mach}` : S.kieu ? `${P().ngan || P().ten}: ${K().ten.toLowerCase()}` : P().ten;
   $$("#kieu button").forEach((b, i) => b.setAttribute("aria-pressed", i === S.kieu));
   $$("#mach button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mach === S.mach));
   $$("#chon-phong button").forEach(b => b.setAttribute("aria-pressed", b.dataset.phong === (S.phong || "")));
@@ -293,7 +305,7 @@ function chonMon(k, bayToi) {
     V.bay(V.khung(hop, V.cam.quay, kep(V.cam.nghieng, -.4, 1.1), 30 * RAD, .62), 700);
   }
 }
-function moBang(mo) { $("#keo-bang").setAttribute("aria-expanded", mo); }
+function moBang(mo) { $("#keo-bang").setAttribute("aria-expanded", mo); if (V && S.phan && P().vanHanh) { vungTrong(); V.can(); } }
 
 /* ---------- Tên trên hình ---------- */
 let dsNhan = [];
@@ -304,7 +316,8 @@ function neo(d, m) {
 function veNhan() {
   const o = $("#nhan"), ds = [];
   if (S.nhan) {
-    if (K().tach) for (const [ma, ten, toi, z] of NHAN_TACH) ds.push({ p: [-.2, 2.2, z], lech: ma, ten, lop: "to", bam: () => moPhan(toi) });
+    if (P().vanHanh) ds.push(...VH.nhan());
+    else if (K().tach) for (const [ma, ten, toi, z] of NHAN_TACH) ds.push({ p: [-.2, 2.2, z], lech: ma, ten, lop: "to", bam: () => moPhan(toi) });
     else if (S.phan === "phong" && !S.phong) for (const f of PHONG) ds.push({ p: [(f[3][0] + f[3][2]) / 2, (f[3][1] + f[3][3]) / 2, 1.1], ten: f[1], bam: () => chonPhong(f[0]) });
     else if (!S.mach) for (const [ma, r, ten, che] of NHAN[S.phan] || []) { if (che && ttLop(P().lop.find(l => l.ten === che)) === RO) continue; const d = V.phan[ma], m = d && d.mon.find(m => r.test(m.ten)); if (m && d.trang[m.i] === RO) ds.push({ p: neo(d, m), lech: ma, ten, bam: () => chonMon(ma + "|" + m.muc, true) }); }
     // phóng gần thì hiện mã ổ cắm, công tắc, đèn trên bản vẽ điện
@@ -312,18 +325,18 @@ function veNhan() {
     if (d && (S.phan === "dien" || S.phong || S.mach) && !K().tach) for (const [k, ms] of d.muc) { const b = trongBang(k), m = ms[0]; if (b && d.trang[m.i] === RO) ds.push({ p: neo(d, m), lech: "dien", ten: b[0], lop: "nho", gan: S.mach ? 40 : 7.5, bam: () => chonMon("dien|" + k, false) }); }
   }
   o.innerHTML = "";
-  dsNhan = ds.map(n => { const b = tao("button", n.lop || "", an(n.ten)); b.onclick = n.bam; b.tabIndex = -1; o.append(b); return { ...n, e: b }; });
+  dsNhan = ds.map(n => { const b = tao("button", n.lop || "", an(n.ten)); b.onclick = n.bam; b.tabIndex = -1; o.append(b); if (n.sau) n.sau(b); return { ...n, e: b }; });
   for (const n of dsNhan) { n.w = n.e.offsetWidth; n.h = n.e.offsetHeight; }
   datNhan();
 }
 function datNhan() {
   const cao = 2 * V.cam.xa * Math.tan(V.cam.goc / 2), [T, L, R, D] = V.vung, da = [], f = phongHienTai();
   for (const n of dsNhan) {
-    let hien = !(n.gan && cao > n.gan);
+    let hien = !(n.gan && cao > n.gan || n.px && V.cao / cao < n.px || n.pxXa && V.cao / cao >= n.pxXa || n.loc && !n.loc());
     const d = n.lech && V.phan[n.lech];
     if (hien && d && (n.p[2] > d.hop1[2] || f && [0, 1].some(k => n.p[k] < d.hop0[k] || n.p[k] > d.hop1[k]))) hien = false;
     if (hien) {
-      const [x, y, truoc] = V.chieu([n.p[0], n.p[1], n.p[2] + (d ? d.lech[2] : 0)]), c = n.lop === "nho" ? 7 : 14, a = x - n.w / 2, b = y - n.h - c;
+      const [x, y, truoc] = V.chieu([n.p[0], n.p[1], n.p[2] + (d ? d.lech[2] : 0)]), c = n.lop === "nho" || n.lop === "ct" ? 7 : 14, a = x - n.w / 2, b = y - n.h - c;
       const o = [a - 4, b - 3, a + n.w + 4, b + n.h + 3];
       hien = truoc && a > T + 2 && a + n.w < V.rong - R - 2 && b > L + 2 && y < V.cao - D && !da.some(q => o[0] < q[2] && o[2] > q[0] && o[1] < q[3] && o[3] > q[1]);
       if (hien) { da.push(o); n.e.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; }
@@ -354,6 +367,7 @@ function bamHinh(x, y) {
     if (S.do.length === 2) { const [a, b] = S.do, d = tru(b, a); thongBao(`<b>${mm(Math.hypot(...d))} mm</b><br>ngang ${mm(Math.abs(d[0]))}, sâu ${mm(Math.abs(d[1]))}, cao ${mm(Math.abs(d[2]))}`, 0); } else thongBao("Bấm điểm thứ hai", 0);
     return veDo();
   }
+  if (P().vanHanh) return VH.bam(x, y);
   const g = V.do(x, y, uu);
   if (!g) return chonMon(null);
   if (S.phan === "tat-ca" && K().tach) { const m = { "noi-that": "phong", san: "san" }[g.d.ma] || g.d.ma; return moPhan(m); }
@@ -378,12 +392,12 @@ async function gui() {
 /* ---------- Nút bấm ---------- */
 const HINH_NUT = {
   nen: '<path d="M4 15 17 6l13 9M7 13.500V22h20v-8.500M2 22h30M8 25h4v3H8zM15 25h4v3h-4zM22 25h4v3h-4z"/>',
-  "tat-ca": '<path d="M4 15 17 6l13 9-3 0V22H7v-7zM8 25h4v3H8zM15 25h4v3h-4zM22 25h4v3h-4z"/>', mai: '<path d="M3 15.500 17 6l14 9.500z"/>', dien: '<path d="M18.500 10 13 17h4l-1.500 5L21 15h-4z"/>', phong: '<path d="M7 15h20v7H7zM14 15v7M20 15v4"/>', cua: '<path d="M14 15h6v7h-6z"/>', than: '<path d="M7 14h20v8H7z"/>', san: '<path d="M1.500 22v-5h5v5zM29 22v-3.500M29 18.500a2.500 3 0 1 1 .1 0z"/>',
+  "tat-ca": '<path d="M4 15 17 6l13 9-3 0V22H7v-7zM8 25h4v3H8zM15 25h4v3h-4zM22 25h4v3h-4z"/>', mai: '<path d="M3 15.500 17 6l14 9.500z"/>', "van-hanh": '<path d="M13.500 12.500v9l8-4.500z"/>', dien: '<path d="M18.500 10 13 17h4l-1.500 5L21 15h-4z"/>', phong: '<path d="M7 15h20v7H7zM14 15v7M20 15v4"/>', cua: '<path d="M14 15h6v7h-6z"/>', than: '<path d="M7 14h20v8H7z"/>', san: '<path d="M1.500 22v-5h5v5zM29 22v-3.500M29 18.500a2.500 3 0 1 1 .1 0z"/>',
   "cap-nuoc": '<path d="M17 11c2.500 3 3.800 4.800 3.800 6.700a3.800 3.800 0 0 1-7.600 0C13.200 15.800 14.500 14 17 11z"/>', "thoat-nuoc": '<path d="M9 22v3h14.500v-1.500l4 3-4 3V28H6v-6z"/>', mong: '<path d="M7 24h6v5H7zM14 24h6v5h-6zM21 24h6v5h-6z"/>',
 };
 function dungNut() {
   for (const p of PHAN) {
-    const b = tao("button", "nut-phan", `<svg viewBox="0 0 34 34">${HINH_NUT.nen}<g class="m">${HINH_NUT[p.ma]}</g></svg><span><b>${p.ten}</b><small>${p.phu}</small></span>`);
+    const b = tao("button", "nut-phan", `<svg viewBox="0 0 34 34">${HINH_NUT.nen}<g class="m">${HINH_NUT[p.ma]}</g></svg><span><b>${p.ngan ? `<i class="dai">${p.ten}</i><i class="ngan">${p.ngan}</i>` : p.ten}</b><small>${p.phu}</small></span>`);
     b.dataset.ma = p.ma; b.onclick = () => { moBang(false); moPhan(p.ma); }; $("#ds-phan").append(b);
   }
   $("#keo-bang").onclick = () => moBang($("#keo-bang").getAttribute("aria-expanded") !== "true");
@@ -391,7 +405,8 @@ function dungNut() {
     const b = e.target.closest("button"); if (!b) return;
     const d = b.dataset;
     if (b.classList.contains("dong")) return chonMon(null);
-    if (d.kieu !== undefined) { if (!rongMay.matches) moBang(false); S.kieu = +d.kieu; S.mach = null; S.cat = null; chonMon(null); apKieu(); capNhatBang(); ghiDuong(); taiVaVe(++lanMo, 800, false, !!(K().goc || K().hop || K().tach || V.daBay || S.phan === "tat-ca")); V.daBay = !!(K().goc || K().hop || K().tach); }
+    if (d.vh !== undefined) return VH.lenh(d.vh);
+    if (d.kieu !== undefined) { if (!rongMay.matches && !P().vanHanh) moBang(false); S.kieu = +d.kieu; S.mach = null; S.cat = null; chonMon(null); apKieu(); capNhatBang(); ghiDuong(); taiVaVe(++lanMo, 800, false, !!(K().goc || K().hop || K().tach || V.daBay || S.phan === "tat-ca")); V.daBay = !!(K().goc || K().hop || K().tach); }
     else if (d.lop !== undefined) { S.tt[P().lop[d.lop].ten] = +d.tt; capNhatBang(); taiVaVe(++lanMo, 0, false, false); danhSach(); }
     else if (d.mach) { if (!rongMay.matches) moBang(false); S.mach = S.mach === d.mach ? null : d.mach; if (S.mach && S.kieu) { S.kieu = 0; apKieu(); } chonMon(null); capNhatBang(); ghiDuong(); taiVaVe(++lanMo, 0, false, false).then(nhinMach); }
     else if (d.phong !== undefined) { if (!rongMay.matches) moBang(false); chonPhong(d.phong); }

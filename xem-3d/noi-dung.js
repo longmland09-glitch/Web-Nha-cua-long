@@ -28,6 +28,21 @@ const PHAN = [
     bang: [["Nhà, kể cả tường", "90,6 m²"], ["Trong phòng", "78,0 m²"], ["Sân giặt", "3,0 m²"], ["Sân trước", "0,00"], ["Nền nhà", "+0,45"], ["Trần", "+3,55"], ["Đỉnh ngói nóc", "+5,82"]],
   },
   {
+    ma: "van-hanh", ten: "Chạy thử điện nước", ngan: "Chạy thử", phu: "Bật đèn, mở vòi nước", goc: { quay: -.36, nghieng: .74 }, vanHanh: true,
+    mo: "Hạt vàng là điện, xanh là nước lạnh, đỏ là nước nóng, nâu là nước thải. Bật tắt ở đây, hoặc bấm thẳng vào đèn, vòi, công tắc trên hình.",
+    khung: ["than"], khungThem: [0, 0, 0, 8, 6.4, 2.4],
+    lop: [
+      lop("Tường, sàn", RO, [["than", "Tường"], ["than", "Cột bê tông"], ["than", "Sàn và ốp lát"], ["than", "Hiên và bậc"], ["than", "Ốp mặt tiền"]]), lop("Cửa", RO, ["cua", null]), lop("Nội thất", RO, ["noi-that", null]),
+      lop("Thiết bị bếp, vệ sinh", RO, [["noi-that", "Thiết bị bếp"], ["noi-that", "WC chung"], ["noi-that", "WC khép kín"], ["noi-that", "Sân giặt"], ["noi-that", "Tủ và chậu"]]), lop("Sân, cổng, xe", RO, ["san", null]),
+      lop("Điện", RO, ["dien", null]), lop("Cấp nước", RO, ["cap-nuoc", null]), lop("Thoát nước", RO, ["thoat-nuoc", null]),
+    ],
+    kieu: [
+      { ten: "Cả nhà", ma: "nha", boTran: true, tt: {} },
+      { ten: "Ống và dây", ma: "ong", boTran: true, tt: { "Tường, sàn": MO, "Cửa": AN, "Nội thất": AN, "Sân, cổng, xe": AN } },
+      { ten: "Ban đêm", ma: "dem", boTran: true, tt: { "Cấp nước": AN, "Thoát nước": AN } },
+    ],
+  },
+  {
     ma: "mai", ten: "Mái", phu: "Ngói, khung kèo, máng", goc: { quay: .7, nghieng: .55 },
     mo: "Mái ngói phẳng xám đen trên khung kèo thép nhẹ. Bấm “Khung kèo” để bỏ ngói, thấy kèo và li tô bên dưới.",
     lop: [

@@ -143,6 +143,15 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:
 /* Phần 5: Thông số */
 #thu-vien+.muc{border:0}
 #mo-hinh .mo-ta{max-width:46ch;margin:0 auto 0 0}
+.chay-thu{display:grid;grid-template-columns:1.5fr 1fr;margin-bottom:12px;overflow:hidden;border-radius:var(--bo-anh);background:var(--the);transition:background .25s}
+.chay-thu:hover{background:var(--the-2)}
+.chay-thu>div:first-child{overflow:hidden;aspect-ratio:1.75;background:#CDC8C0}
+.chay-thu img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.chay-thu:hover img{transform:scale(1.03)}
+.chay-thu>div:last-child{display:flex;flex-direction:column;align-items:start;justify-content:center;gap:14px;padding:clamp(20px,2.6vw,44px)}
+.chay-thu h3{font-size:clamp(22px,2vw,34px);line-height:1.2;text-wrap:balance}
+.chay-thu p{color:var(--phu);max-width:34ch}
+.chay-thu .nut{margin-top:6px}
 .luoi-3d{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .luoi-3d a{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--bo-the);background:var(--the);transition:background .25s}
 .luoi-3d a:hover{background:var(--the-2)}
@@ -281,6 +290,7 @@ dialog::backdrop{background:transparent}
   .cau-chuyen{grid-template-columns:minmax(0,1fr);gap:14px;order:1;margin-top:0;padding-top:20px}
   .bon-anh{grid-template-columns:repeat(2,minmax(0,1fr))}
   #mo-hinh .dau-muc{flex-direction:column;align-items:start;gap:18px}
+  .chay-thu{grid-template-columns:1fr;margin-bottom:8px}.chay-thu>div:first-child{aspect-ratio:1.5}.chay-thu>div:last-child{padding:20px;gap:10px}
   .luoi-3d{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .luoi-3d a:first-child{grid-area:auto/1/auto/-1}.luoi-3d a:first-child div{aspect-ratio:4/3}
   .thong-so{padding-right:calc(var(--le) - var(--mep));margin-right:var(--mep)}
@@ -450,6 +460,14 @@ dialog::backdrop{background:transparent}
     <p class="mo-ta">Chọn móng, thân nhà, mái, phòng, điện hay nước để xem riêng. Xoay, phóng to, bấm vào từng món để biết kích&nbsp;thước. Thợ nào mở đúng phần của thợ&nbsp;đó.</p>
     <a class="nut nut-chinh" data-3d="tat-ca">Mở mô hình 3D<i><svg><use href="#i-phai"/></svg></i></a>
   </div>
+  <a class="chay-thu" data-3d="van-hanh">
+    <div><img src="Ảnh cho trang web/Xem 3D/van-hanh.webp" loading="lazy" decoding="async" alt="Ngôi nhà bỏ mái, dòng điện màu vàng và dòng nước màu xanh đang chạy trong dây và ống"></div>
+    <div>
+      <h3>Chạy thử điện nước</h3>
+      <p>Bật công tắc, mở vòi, gạt cầu dao rồi nhìn điện và nước chạy đến từng chỗ trong&nbsp;nhà.</p>
+      <span class="nut nut-vien">Bật thử<i><svg><use href="#i-phai"/></svg></i></span>
+    </div>
+  </a>
   <div class="luoi-3d" id="luoi-3d"></div>
 </section>
 
@@ -490,7 +508,7 @@ dialog::backdrop{background:transparent}
     </dl>
     <div class="khung chan-anh">
       <img data-anh="chanTrang" loading="lazy" alt="Sân trước lúc lên đèn, VF 7 đỗ cạnh hiên gỗ">
-      <button class="nut nut-chinh nut-to" data-nhom="tatCa">Mở thư viện 3D<i><svg><use href="#i-phai"/></svg></i></button>
+      <a class="nut nut-chinh nut-to" data-3d="van-hanh">Mở thư viện 3D<i><svg><use href="#i-phai"/></svg></i></a>
     </div>
   </div>
   <div class="ban-quyen">
@@ -874,10 +892,10 @@ const moThamQuan = (() => {
 let moDuocFile = true;
 try { new URL("a", document.baseURI); } catch { moDuocFile = false; }
 const TAI_CHO = { thamQuan360: moThamQuan, banVe: () => moAnh(BAN_VE) };
-const ANH_3D = MO_HINH.map(([, bia, ten]) => [bia, BIA_3D + bia + ".webp", ten]);
+const MA_3D = ["van-hanh", ...MO_HINH.map(m => m[0])], ANH_3D = [["van-hanh", BIA_3D + "van-hanh.webp", "Chạy thử điện nước"], ...MO_HINH.map(([, bia, ten]) => [bia, BIA_3D + bia + ".webp", ten])];
 $$("[data-3d]").forEach(a => {
   a.href = duong(TRANG_3D) + "#" + a.dataset["3d"];
-  if (!moDuocFile) a.onclick = e => { e.preventDefault(); moAnh(ANH_3D, Math.max(0, MO_HINH.findIndex(m => m[0] === a.dataset["3d"]))); };
+  if (!moDuocFile) a.onclick = e => { e.preventDefault(); moAnh(ANH_3D, Math.max(0, MA_3D.indexOf(a.dataset["3d"]))); };
 });
 if (!moDuocFile) $$("[data-lien-ket]").forEach(a => a.onclick = e => { e.preventDefault(); TAI_CHO[a.dataset.lienKet](); });
 
