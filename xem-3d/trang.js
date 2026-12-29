@@ -383,7 +383,7 @@ function docDuong() {
   return [p.ma, o];
 }
 async function gui() {
-  const u = location.href, t = `Nhà của Long: ${P().ten}`;
+  const u = location.href, t = `Nhà của Long Thảo: ${P().ten}`;
   if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ title: t, url: u }); } catch { /* người dùng đóng bảng chia sẻ */ } return; }
   try { await navigator.clipboard.writeText(u); thongBao(`Đã chép liên kết phần ${P().ten}. Dán vào Zalo để gửi cho thợ.`); }
   catch { thongBao(`<span style="user-select:all">${an(u)}</span>`, 12000); }
