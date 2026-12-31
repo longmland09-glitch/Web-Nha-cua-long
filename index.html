@@ -77,7 +77,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:
 .san-khau img:first-child{height:100%}
 .chu-lon{position:absolute;left:0;right:0;top:calc(33.7% - .908em);text-align:center;font:800 12.9cqw/1 var(--dam);letter-spacing:-.015em;word-spacing:.07em;white-space:nowrap;animation:len 1.1s cubic-bezier(.2,.7,.2,1) both}
 .chu-lon span{display:inline-block;padding-top:.3em;margin-top:-.3em;color:transparent;background:linear-gradient(rgba(255,255,255,.82) .52em,rgba(255,255,255,.32) 1.22em);-webkit-background-clip:text;background-clip:text}
-.chu-phu{position:absolute;left:52.1%;top:calc(33.7% + 1.2cqw);font:400 1.5cqw/1.3 var(--sans);letter-spacing:.24em;white-space:nowrap;color:rgba(255,255,255,.88)}
+.chu-phu{position:absolute;left:52.1%;top:calc(33.7% + 1.2cqw);font:400 1.5cqw/1.3 var(--sans);letter-spacing:.24em;white-space:nowrap;color:rgba(255,255,255,.94);text-shadow:0 1px 10px rgba(20,19,17,.45)}
 @keyframes len{from{transform:translateY(22%);opacity:0}}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(20,19,17,.36),transparent 20%,transparent 60%,rgba(20,19,17,.7)),radial-gradient(48% 78% at 0 100%,rgba(20,19,17,.86),transparent)}
 
@@ -86,6 +86,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:
 .logo small{display:block;margin-top:5px;font:400 clamp(8.5px,.62vw,11px)/1.3 var(--sans);letter-spacing:.235em;color:#dcd7cd}
 .menu{display:flex;gap:clamp(2px,.35vw,8px)}
 .menu a{display:flex;align-items:center;min-height:38px;padding:0 clamp(10px,1vw,18px);border-radius:99px;font-size:clamp(12.5px,.88vw,15px);white-space:nowrap;transition:background-color .2s}
+.menu a[data-lien-ket]{display:none}   /* menu ngang đã có nút Xem tham quan 360 ngay bên cạnh, menu thu gọn thì hiện lại */
 .menu a:hover{background:rgba(255,255,255,.12)}
 .menu a[aria-current]{background:var(--chu);color:var(--nen);font-weight:500}
 .dau>.nut{justify-self:end}
@@ -136,8 +137,8 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:
 .dau-muc{display:flex;justify-content:space-between;align-items:center;gap:32px;margin-bottom:clamp(16px,1.3vw,26px)}
 .bon-anh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-inline:calc(var(--mep) - var(--le))}
 .o-anh{position:relative;display:block;width:100%;padding:0;aspect-ratio:1.27;text-align:left}
-.o-anh img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-.o-anh:hover img{transform:scale(1.05)}
+.o-anh img{transform:scale(var(--phong,1));transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.o-anh:hover img{transform:scale(calc(var(--phong,1)*1.05))}
 .o-anh span{position:absolute;inset:auto 0 0;padding:52px 18px 15px;font-size:var(--than);font-weight:500;line-height:1.4;background:linear-gradient(transparent,rgba(20,19,17,.86));transition:opacity .3s}
 @media (hover:hover){.o-anh span{opacity:0}.o-anh:hover span,.o-anh:focus-visible span{opacity:1}}
 
@@ -158,6 +159,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:
 .luoi-3d a:hover{background:var(--the-2)}
 .luoi-3d a:first-child{grid-area:1/1/4/4;border-radius:var(--bo-anh)}
 .luoi-3d div{flex:1;min-height:0;aspect-ratio:4/3;overflow:hidden;background:#CDC8C0}
+.luoi-3d a:not(:first-child) div{flex:none}
 .luoi-3d a:first-child div{aspect-ratio:auto}
 .luoi-3d img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 .luoi-3d a:first-child img{position:absolute;inset:0;object-fit:contain}
@@ -185,12 +187,13 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:
 .loi p{font-size:clamp(13.5px,.95vw,16.5px);line-height:1.58;color:#cfc9bf}
 .mau{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:11px;font-size:clamp(12px,.84vw,14.5px);color:var(--phu)}
 .mau li{display:flex;align-items:center;gap:7px}
-.mau i{width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.mau i{width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
 .ten{max-width:clamp(118px,9.1vw,176px);text-align:right}
 .ten h3{font:500 clamp(15px,1.06vw,19px)/1.35 var(--serif);text-wrap:balance}
 .ten p{margin-top:4px;font-size:clamp(12px,.84vw,14.5px);line-height:1.45;color:var(--phu)}
 .anh-tron{width:clamp(92px,7.7vw,146px);aspect-ratio:1;border-radius:50%;overflow:hidden}
-.vat-lieu output{display:none}
+.vat-lieu>.tron:last-child{grid-area:1/4}
+.vat-lieu output{grid-area:2/3;text-align:center;font-size:clamp(12.5px,.84vw,14.5px);line-height:1;color:var(--phu);font-variant-numeric:tabular-nums}
 
 /* Phần 7: Chân trang */
 .chan-tren{display:grid;grid-template-columns:minmax(0,24%) minmax(0,1fr) minmax(0,32%);align-items:center;gap:clamp(20px,2.6vw,50px);padding:clamp(20px,1.7vw,34px) clamp(18px,1.85vw,36px) clamp(18px,1.4vw,28px) var(--le)}
@@ -263,12 +266,13 @@ dialog::backdrop{background:transparent}
   .dau .mo-menu{display:grid;width:44px;height:44px;background:rgba(20,19,17,.55)}
   .menu{display:none;position:absolute;right:var(--le);top:76px;flex-direction:column;min-width:240px;padding:8px;border-radius:var(--bo-the);background:rgba(20,19,17,.96);border:1px solid var(--vien)}
   .menu.mo{display:flex}
-  .menu a{min-height:46px;padding:0 16px;font-size:15px}
+  .menu a,.menu a[data-lien-ket]{display:flex;min-height:46px;padding:0 16px;font-size:15px}
   .khong-gian{grid-template-columns:minmax(0,1fr)}
   .sau-the{grid-template-columns:repeat(3,minmax(0,1fr))}
   .thong-so{grid-template-columns:minmax(0,1fr) minmax(0,58%)}
   .vat-lieu{grid-template-columns:40px minmax(0,1fr) 40px;padding:26px var(--mep) 18px}
   .vat-lieu>div:first-child{grid-column:1/-1;padding-left:calc(var(--le) - 2*var(--mep));margin-bottom:8px}
+  .vat-lieu>.tron:last-child{grid-area:2/3}.vat-lieu output{grid-area:3/2}
   .chan-tren{grid-template-columns:minmax(0,1fr) minmax(0,46%);padding-block:28px}
   .chan dl{grid-column:1/-1;grid-row:2;justify-content:start}
   .chan dl>div:first-child{padding-left:0}
@@ -301,8 +305,8 @@ dialog::backdrop{background:transparent}
 @media (max-width:640px){
   .vat-lieu{grid-template-columns:44px auto 44px;justify-content:space-between;row-gap:14px;padding:24px 14px 16px}
   .vat-lieu>.ghi-chu{grid-column:1/-1;grid-row:2}
-  .vat-lieu>.tron{grid-row:3;width:44px;height:44px}
-  .vat-lieu output{display:block;grid-row:3;text-align:center;font-size:14px;color:var(--phu);font-variant-numeric:tabular-nums}
+  .vat-lieu>.tron,.vat-lieu>.tron:last-child{grid-row:3;width:44px;height:44px}
+  .vat-lieu output{font-size:14px}
   .vat-lieu>div:first-child{padding-left:6px}
   .phieu{grid-template-columns:auto minmax(0,1fr);align-content:start;gap:16px;padding:20px 18px}
   .phieu .anh-tron{grid-area:1/1;width:84px}.phieu .ten{grid-area:1/2;max-width:none;text-align:left}.ten h3{font-size:18px}
@@ -312,7 +316,7 @@ dialog::backdrop{background:transparent}
   .hero{--w:calc((100cqh + 60px) * 1500 / 1100);height:max(calc(100svh - 20px),900px)}
   .san-khau{top:-60px;left:calc(50cqw - var(--w) * .355)}
   .chu-lon{left:35.5%;top:calc(32.6% - .908em)}
-  .chu-phu{left:35.5%;top:calc(32.6% + 9px);transform:translateX(-50%);margin-right:-.22em;font-size:9.5px;font-weight:500;letter-spacing:.22em;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+  .chu-phu{left:35.5%;top:calc(32.6% - 15vw - 26px);transform:translateX(-50%);margin-right:-.2em;font-size:clamp(11px,3.15vw,13px);font-weight:500;letter-spacing:.2em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
   .dau>.nut{display:none}
   .nut-360{display:inline-flex;margin-top:-12px;background:rgba(20,19,17,.5)}
   .the-so{grid-template-columns:1fr;gap:6px}
@@ -323,9 +327,12 @@ dialog::backdrop{background:transparent}
   .ba-cot{grid-template-columns:minmax(0,1fr);gap:18px}
   .ba-cot li{display:grid;grid-template-columns:32px 1fr;column-gap:16px}.ba-cot svg{grid-row:1/3}.ba-cot h3{margin:0;font-size:17px}.ba-cot p{font-size:14px;margin-top:2px}
   .dau-muc{flex-direction:column;align-items:start;gap:20px}
-  .luoi-3d a:first-child div{aspect-ratio:1/1.1}.luoi-3d p{padding:9px 10px 10px;font-size:14px}.luoi-3d a:not(:first-child) small{display:none}
+  .luoi-3d a:first-child div{aspect-ratio:1/1.1}.luoi-3d p{padding:10px 12px 12px;font-size:15px}
+  .luoi-3d{grid-template-columns:repeat(2,minmax(0,1fr))}.luoi-3d a:last-child{grid-column:1/-1;flex-direction:row;align-items:center}.luoi-3d a:last-child div{width:calc(50% - 4px)}
   .bon-anh{gap:8px}.o-anh span{padding:44px 12px 11px;font-size:13px}
   .anh-lon{aspect-ratio:1.1}
+  .the-noi{left:10px;bottom:10px;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:12px;width:auto;padding:9px 14px}
+  .the-noi small{font-size:12px}.the-noi b{grid-area:2/1;margin:0;font-size:25px}.the-noi span{grid-area:1/2/3/3;max-width:19ch;padding-left:12px;border-left:1px solid rgba(255,255,255,.18)}
   .chan dl{grid-template-columns:minmax(0,1fr);gap:16px}
   .chan dl>div,.chan dl>div+div{justify-content:start;padding:0;border:0}
   .chan-anh{aspect-ratio:1.6}
@@ -378,7 +385,7 @@ dialog::backdrop{background:transparent}
       <a href="#tong-quan" aria-current="page">Tổng quan</a>
       <a href="#y-tuong">Ý tưởng</a>
       <a href="#khong-gian">Không gian</a>
-      <a href="#thu-vien">Thư viện 3D</a>
+      <a href="#thu-vien">Thư viện ảnh</a>
       <a href="#mo-hinh">Xem từng phần</a>
       <a href="#thong-so">Thông số</a>
       <a href="#vat-lieu">Vật liệu</a>
@@ -398,7 +405,7 @@ dialog::backdrop{background:transparent}
     <a class="nut nut-vien nut-to nut-360" data-lien-ket="thamQuan360" target="_blank" rel="noopener">Tham quan 360<i><svg><use href="#i-phai"/></svg></i></a>
     <ul class="the-so">
       <li><b>128,9&nbsp;m²</b><span>Tổng diện tích khu&nbsp;đất</span></li>
-      <li><b>90,6&nbsp;m²</b><span>Diện tích xây dựng (2&nbsp;PN, 1&nbsp;phòng làm việc, 2&nbsp;WC)</span></li>
+      <li><b>90,6&nbsp;m²</b><span>Diện tích xây dựng (2&nbsp;phòng&nbsp;ngủ, 1&nbsp;phòng làm&nbsp;việc, 2&nbsp;WC)</span></li>
       <li><b>Chữ L 1 tầng</b><span>Cổng Tây Nam, cửa&nbsp;chính Đông&nbsp;Nam</span></li>
     </ul>
   </div>
@@ -413,7 +420,7 @@ dialog::backdrop{background:transparent}
     <ul class="ba-cot">
       <li><svg><use href="#i-chul"/></svg><h3>Bố cục chữ&nbsp;L tối&nbsp;ưu</h3><p>Góc lõm thành sân, hiên và chỗ đỗ&nbsp;xe.</p></li>
       <li><svg><use href="#i-la"/></svg><h3>Gắn kết sân&nbsp;vườn</h3><p>Phòng khách nhìn ra vườn, hồ&nbsp;cá.</p></li>
-      <li><svg><use href="#i-thuoc"/></svg><h3>Chuẩn kỹ thuật <span class="lien">1-1</span></h3><p>Bản vẽ và ảnh 3D cùng kích&nbsp;thước.</p></li>
+      <li><svg><use href="#i-thuoc"/></svg><h3>Chuẩn kỹ thuật <span class="lien">1:1</span></h3><p>Bản vẽ và ảnh 3D cùng kích&nbsp;thước.</p></li>
     </ul>
     <button class="nut nut-vien" id="nut-chuyen" aria-expanded="false" aria-controls="cau-chuyen"><span>Xem câu chuyện thiết kế</span><i><svg><use href="#i-phai"/></svg></i></button>
   </div>
@@ -436,7 +443,7 @@ dialog::backdrop{background:transparent}
   <div class="sau-the">
     <article class="the-kg"><svg><use href="#i-sofa"/></svg><h3>Phòng khách, Thờ và&nbsp;Bếp</h3><p>Không gian mở 29,8&nbsp;m² liền mạch, thoáng sáng.</p><button class="cong" data-nhom="khachBep" aria-label="Xem ảnh Phòng khách, Thờ và Bếp"><svg><use href="#i-cong"/></svg></button></article>
     <article class="the-kg"><svg><use href="#i-giuong"/></svg><h3>Phòng ngủ Master</h3><p>Rộng 13,2&nbsp;m², có nhà vệ sinh khép kín riêng&nbsp;tư.</p><button class="cong" data-nhom="master" aria-label="Xem ảnh Phòng ngủ Master"><svg><use href="#i-cong"/></svg></button></article>
-    <article class="the-kg"><svg><use href="#i-ban"/></svg><h3>Phòng ngủ&nbsp;2 và Làm&nbsp;việc</h3><p>Ngủ&nbsp;2 rộng 12,1&nbsp;m², làm việc 10,0&nbsp;m² nhìn ra&nbsp;sân.</p><button class="cong" data-nhom="phongPhu" aria-label="Xem ảnh Phòng ngủ 2 và Phòng làm việc"><svg><use href="#i-cong"/></svg></button></article>
+    <article class="the-kg"><svg><use href="#i-ban"/></svg><h3>Phòng ngủ&nbsp;2 và Làm&nbsp;việc</h3><p>Phòng ngủ&nbsp;2 rộng 12,1&nbsp;m², phòng làm việc 10,0&nbsp;m² nhìn ra&nbsp;sân.</p><button class="cong" data-nhom="phongPhu" aria-label="Xem ảnh Phòng ngủ 2 và Phòng làm việc"><svg><use href="#i-cong"/></svg></button></article>
     <article class="the-kg"><svg><use href="#i-chau"/></svg><h3>Khu rửa tay và Hành&nbsp;lang</h3><p>Khu rửa tay mở 2,5&nbsp;m², tủ óc chó, gương&nbsp;đèn.</p><button class="cong" data-nhom="ruaTay" aria-label="Xem ảnh Khu rửa tay và Hành lang"><svg><use href="#i-cong"/></svg></button></article>
     <article class="the-kg"><svg><use href="#i-la"/></svg><h3>Sân vườn và Hiên&nbsp;gỗ</h3><p>Hồ cá, thác nước và hiên gỗ hướng Đông&nbsp;Nam.</p><button class="cong" data-nhom="sanVuon" aria-label="Xem ảnh Sân vườn và Hiên gỗ"><svg><use href="#i-cong"/></svg></button></article>
     <article class="the-kg"><svg><use href="#i-xe"/></svg><h3>Sân đậu xe và Sân&nbsp;giặt</h3><p>Chỗ đỗ vừa VF&nbsp;7, sân giặt 3,0&nbsp;m² kín đáo phía&nbsp;sau.</p><button class="cong" data-nhom="xeGiat" aria-label="Xem ảnh Sân đậu xe và Sân giặt"><svg><use href="#i-cong"/></svg></button></article>
@@ -480,7 +487,7 @@ dialog::backdrop{background:transparent}
     <h2 class="tieu-de">Sống hiện đại.<br>Vững chãi theo thời&nbsp;gian.</h2>
     <p class="mo-ta">Bản vẽ 2D và phối cảnh 3D dùng chung một bộ kích thước, nên cửa, tường và đồ đạc trong ảnh nằm đúng chỗ như trên mặt&nbsp;bằng.</p>
     <ul class="ds-so">
-      <li><svg><use href="#i-thuoc"/></svg><div><b>Kích thước đất</b><span>Mặt ngõ 6,50&nbsp;m và cạnh xéo 2,56&nbsp;m, cạnh&nbsp;sau 7,83&nbsp;m, cạnh&nbsp;phải 17,12&nbsp;m</span></div></li>
+      <li><svg><use href="#i-thuoc"/></svg><div><b>Kích thước đất</b><span>Mặt ngõ 6,50&nbsp;m và cạnh xéo 2,56&nbsp;m, cạnh&nbsp;trái 16,17&nbsp;m, cạnh&nbsp;phải 17,12&nbsp;m, cạnh&nbsp;sau 7,83&nbsp;m</span></div></li>
       <li><svg><use href="#i-mong"/></svg><div><b>Kết cấu móng</b><span>Móng băng bê tông cốt thép, bê tông B20 (M250). Thiết kế sơ bộ, chờ kỹ sư kết cấu&nbsp;duyệt</span></div></li>
       <li><svg><use href="#i-nuoc"/></svg><div><b>Hệ thống kỹ thuật</b><span>Bể phốt 3&nbsp;ngăn 4,7&nbsp;m³, cửa&nbsp;chính 2&nbsp;cánh 1440&nbsp;×&nbsp;2550&nbsp;mm</span></div></li>
     </ul>
@@ -649,8 +656,8 @@ const THU_VIEN = [
   ["90", LON + "9 Mặt bằng nhìn từ trên xuống.png",                     "Mặt bằng nhìn từ trên xuống"],
 ];
 
-// 4 ảnh nổi bật ở Phần 4: ghi mã ảnh có trong THU_VIEN
-const NOI_BAT = ["03", "11", "23", "41"];
+// 4 ảnh nổi bật ở Phần 4: ghi mã ảnh có trong THU_VIEN. Muốn chỉ lấy một góc của ảnh thì ghi [mã, điểm cần lấy (ngang dọc), mức phóng to]
+const NOI_BAT = ["03", ["11", "62% 100%", 1.62], "23", "41"];   // ảnh 11 lấy phần dưới để không lộ cục nóng điều hòa
 
 // Ảnh mở ra khi bấm dấu cộng ở 6 thẻ Không gian sống
 const NHOM = {
@@ -701,9 +708,11 @@ $("#luoi-3d").append(...MO_HINH.map(([phan, bia, ten, chu]) => {
   const i = new Image(); i.loading = "lazy"; i.decoding = "async"; i.alt = ""; i.src = duong(BIA_3D + bia + ".webp");
   const a = tao("a", "", tao("div", "", i), tao("p", "", ten, tao("small", "", chu))); a.dataset["3d"] = phan; return a;
 }));
-$("#bon-anh").append(...NOI_BAT.map(ma => {
-  const [, , ten] = tim(ma), i = new Image();
+$("#bon-anh").append(...NOI_BAT.map(muc => {
+  const [ma, viTri, phong] = [].concat(muc), [, , ten] = tim(ma), i = new Image();
   i.loading = "lazy"; i.alt = "";
+  if (viTri) i.style.objectPosition = i.style.transformOrigin = viTri;
+  if (phong) i.style.setProperty("--phong", phong);
   const b = tao("button", "khung o-anh", i, tao("span", "", ten)); b.dataset.mo = ma; return b;
 }));
 $$("#bon-anh [data-mo]").forEach(b => datTheoKhung($("img", b), tim(b.dataset.mo)[1]));
@@ -854,6 +863,7 @@ const moThamQuan = (() => {
     const { x, y } = phong[id], cham = tao("button"), nut = tao("button", "", ten);
     Object.assign(cham.style, { left: (x - X0) / (X1 - X0) * 100 + "%", top: (Y1 - Math.max(Y0 + .3, y)) / (Y1 - Y0) * 100 + "%" });
     cham.tabIndex = -1; cham.title = ten; cham.dataset.phong = nut.dataset.phong = id; cham.onclick = nut.onclick = () => di(id);
+    nut.onpointerup = e => { if (e.pointerType === "touch") di(id); };   // vừa vẩy tay nhìn quanh xong thì trình duyệt bỏ mất cú bấm đầu tiên; kéo hàng nút thì không có pointerup
     $("#tq-ban-do").append(cham); $("#tq-phong").append(nut);
   });
 
